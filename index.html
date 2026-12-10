@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#B6FF00" />
+  <meta name="description" content="Arcknowledge - Student Kit SA - 2027 exclusive South African student directory PWA." />
+  <title>Arcknowledge — Student Kit SA - 2027</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN SYSTEM TOKENS (LIGHT THEME ONLY: WHITE, BLACK, LIME #B6FF00)
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F8FAFC;
+      --bg-glass: rgba(255, 255, 255, 0.84);
+      --ink-primary: #0A0A0A;
+      --ink-secondary: #3F3F46;
+      --ink-muted: #52525B;
+      --lime: #B6FF00;
+      --lime-hover: #A3E600;
+      --lime-soft: rgba(182, 255, 0, 0.24);
+      --lime-glow: 0 0 0 4px rgba(182, 255, 0, 0.45), 0 12px 28px rgba(10, 10, 10, 0.08);
+      --border-subtle: #E4E4E7;
+      --border-strong: #0A0A0A;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --shadow-card: 0 4px 20px rgba(10, 10, 10, 0.04);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100dvh;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--ink-primary);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ink-primary);
+      box-shadow: var(--lime-glow);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       2. GLASSMORPHISM NAVBAR & BRAND LOCKUP
+       ===================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: transform var(--transition);
+    }
+
+    .brand-lockup:hover { transform: translateY(-1px); }
+
+    .brand-main {
+      font-weight: 800;
+      font-size: 1.18rem;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 1.5px solid var(--ink-primary);
+      display: inline-block;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       3. BUTTONS, BADGES & BENTO CARDS
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--ink-primary);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .btn:hover:not(:disabled) {
+      box-shadow: var(--lime-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-lime {
+      background: var(--lime);
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .btn-lime:hover:not(:disabled) { background: var(--lime-hover); }
+
+    .btn-dark {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1.5px solid var(--ink-primary);
+      background: var(--bg-surface);
+    }
+
+    .badge-verified { background: var(--lime); }
+    .badge-pending { background: #FEF9C3; }
+    .badge-suspended, .badge-rejected { background: #FEE2E2; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    .card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .card:hover { border-color: var(--ink-primary); }
+
+    .hero {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--lime);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--ink-primary);
+      border-radius: var(--radius-pill);
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0 0 20px;
+      max-width: 68ch;
+      color: var(--ink-secondary);
+      font-size: 1rem;
+    }
+
+    /* =====================================================================
+       4. BENTO CATEGORY GRID & LOCKED PREVIEW
+       ===================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .bento-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-primary);
+      box-shadow: var(--lime-glow);
+    }
+
+    .locked-preview {
+      filter: blur(3px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .locked-banner {
+      background: var(--bg-surface);
+      border: 1.5px dashed var(--ink-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .entry-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    mark {
+      background: var(--lime);
+      color: var(--ink-primary);
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       5. FORMS, BANK CARD, UPLOAD PROGRESS & TABS
+       ===================================================================== */
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.95rem;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--ink-primary);
+      box-shadow: var(--lime-glow);
+    }
+
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .bank-row:last-child { border-bottom: 0; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--lime);
+      transition: width 220ms ease;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 8px;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-subtle);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--lime);
+      color: var(--ink-primary);
+      box-shadow: inset 0 0 0 1.5px var(--ink-primary);
+    }
+
+    /* =====================================================================
+       6. SKELETON LOADERS, TOASTS, MODALS & FOOTER
+       ===================================================================== */
+    .skeleton {
+      background: linear-gradient(90deg, #F4F4F5 25%, #E4E4E7 50%, #F4F4F5 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: var(--radius-md);
+      height: 120px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .toast-region {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border-left: 6px solid var(--lime);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    dialog.modal {
+      width: min(720px, calc(100vw - 24px));
+      max-height: 86dvh;
+      border: 2px solid var(--ink-primary);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      overflow: hidden;
+    }
+
+    dialog.modal::backdrop { background: rgba(10, 10, 10, 0.55); backdrop-filter: blur(4px); }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1.5px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-page);
+    }
+
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      max-height: calc(86dvh - 76px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th { font-weight: 800; background: var(--bg-surface); }
+
+    .table-wrap { overflow-x: auto; }
+
+    .footer {
+      border-top: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 28px 20px;
+      margin-top: 48px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--border-subtle);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; }
+      .bottom-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVIGATION BAR -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <a href="#top" class="brand-lockup" aria-label="Arcknowledge Student Kit SA - 2027 Home">
+        <span class="brand-main"><span class="brand-dot" aria-hidden="true"></span>Arcknowledge</span>
+        <span class="brand-sub">Student Kit SA - 2027</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <button type="button" id="installPwaBtn" class="btn btn-sm btn-lime" hidden>Install App</button>
+        <span id="navStatusBadge" class="badge" hidden></span>
+        <button type="button" id="navSignInBtn" class="btn btn-sm">Sign In</button>
+        <button type="button" id="navSignUpBtn" class="btn btn-sm btn-lime">Sign Up</button>
+        <button type="button" id="navSignOutBtn" class="btn btn-sm" hidden>Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MAIN APPLICATION ROOT -->
+  <main id="appRoot" class="container" tabindex="-1"></main>
+
+  <!-- MOBILE STICKY BOTTOM ACTION BAR -->
+  <div class="bottom-bar" role="navigation" aria-label="Mobile quick actions">
+    <button type="button" class="btn btn-sm" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+    <button type="button" class="btn btn-sm btn-lime" id="bottomPrimaryBtn">Get Access</button>
+    <button type="button" class="btn btn-sm" onclick="openLegalModal('privacy')">Legal & Admin</button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div>
+        <div class="brand-lockup" style="padding:0">
+          <span class="brand-main"><span class="brand-dot" aria-hidden="true"></span>Arcknowledge</span>
+          <span class="brand-sub">Student Kit SA - 2027</span>
+        </div>
+        <p style="margin:8px 0 0;font-size:0.85rem;color:var(--ink-muted)">
+          &copy; <span id="copyrightYear">2026</span> Arcknowledge. All rights reserved. Republic of South Africa.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('privacy')">Privacy Policy</button>
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('terms-use')">Terms of Use</button>
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('terms-conditions')">Terms &amp; Conditions</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ACCESSIBLE MODAL DIALOG -->
+  <dialog id="appModal" class="modal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle" style="margin:0;font-size:1.2rem;font-weight:800"></h2>
+      <button type="button" id="modalCloseBtn" class="btn btn-sm" aria-label="Close modal">&times; Close</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <script>
+    /* =====================================================================
+       SECURITY & UTILITY HELPERS (XSS ESCAPING, HTTPS GUARD, CURRENCY)
+       ===================================================================== */
+    const STORAGE_KEYS = {
+      SB_URL: 'arcknowledge_sksa_2027_sb_url',
+      SB_ANON: 'arcknowledge_sksa_2027_sb_anon',
+      ADMIN_SESSION: 'arcknowledge_sksa_2027_admin_session'
+    };
+
+    const BANK_DETAILS = {
+      bankName: 'Standard Bank',
+      branchCode: '7654',
+      accountHolder: 'Arcknowledge',
+      accountNumber: '10292562436',
+      accountType: 'CURRENT',
+      swiftCode: 'SBZAZAJJ'
+    };
+
+    const state = {
+      sb: null,
+      session: null,
+      profile: null,
+      categories: [],
+      entries: [],
+      favourites: [],
+      activeTab: 'directory',
+      globalSearch: '',
+      expandedCategories: new Set(),
+      categorySearches: {},
+      favSearch: '',
+      deferredPrompt: null,
+      pollTimer: null,
+      realtimeChannel: null,
+      adminToken: null,
+      adminExpiresAt: null,
+      adminData: null,
+      adminUserSearch: '',
+      adminUserStatusFilter: 'all',
+      adminPage: 1,
+      loading: false
+    };
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function sanitizeInput(str = '') {
+      return String(str).trim().replace(/[<>]/g, '');
+    }
+
+    function isSafeHttpsUrl(url = '') {
+      try {
+        const parsed = new URL(String(url).trim());
+        return parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    function formatRand(amount = 0) {
+      const num = Number(amount) || 0;
+      return 'R ' + num.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function highlightMatch(text, query) {
+      const safeText = escapeHtml(text);
+      const q = (query || '').trim();
+      if (!q) return safeText;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safeText.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function showToast(message) {
+      const region = document.getElementById('toastRegion');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.textContent = message;
+      region.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 220ms ease';
+        setTimeout(() => el.remove(), 240);
+      }, 3200);
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Copied!');
+      } catch {
+        showToast('Copy failed — please copy manually.');
+      }
+    }
+
+    /* =====================================================================
+       SUPABASE INITIALIZATION & SETUP SCREEN
+       ===================================================================== */
+    function getSavedConfig() {
+      return {
+        url: (localStorage.getItem(STORAGE_KEYS.SB_URL) || '').trim(),
+        anonKey: (localStorage.getItem(STORAGE_KEYS.SB_ANON) || '').trim()
+      };
+    }
+
+    function initSupabaseClient() {
+      const { url, anonKey } = getSavedConfig();
+      if (!url || !anonKey || !window.supabase) {
+        state.sb = null;
+        return false;
+      }
+      try {
+        state.sb = window.supabase.createClient(url, anonKey, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+        return true;
+      } catch {
+        state.sb = null;
+        return false;
+      }
+    }
+
+    function loadAdminSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.token && parsed.expiresAt && new Date(parsed.expiresAt) > new Date()) {
+          state.adminToken = parsed.token;
+          state.adminExpiresAt = parsed.expiresAt;
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        }
+      } catch {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      }
+    }
+
+    function setAdminSession(token, expiresAt) {
+      state.adminToken = token;
+      state.adminExpiresAt = expiresAt;
+      if (token && expiresAt) {
+        localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify({ token, expiresAt }));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      }
+    }
+
+    /* =====================================================================
+       AUTH, PROFILE SYNC & REALTIME VERIFICATION WATCHER
+       ===================================================================== */
+    async function refreshSessionAndProfile() {
+      if (!state.sb) return;
+      const { data: { session } } = await state.sb.auth.getSession();
+      state.session = session || null;
+
+      if (!state.session) {
+        state.profile = null;
+        stopVerificationWatchers();
+        renderApp();
+        return;
+      }
+
+      const { data: prof } = await state.sb
+        .from('profiles')
+        .select('*')
+        .eq('id', state.session.user.id)
+        .single();
+
+      state.profile = prof || null;
+
+      if (state.profile?.status === 'suspended') {
+        await state.sb.auth.signOut();
+        state.session = null;
+        stopVerificationWatchers();
+        renderSuspendedScreen();
+        return;
+      }
+
+      if (state.profile?.status === 'verified') {
+        stopVerificationWatchers();
+        await loadVerifiedContent();
+      } else if (state.profile?.status === 'pending') {
+        startVerificationWatchers();
+      }
+
+      renderApp();
+    }
+
+    function startVerificationWatchers() {
+      if (!state.sb || !state.session) return;
+      stopVerificationWatchers();
+
+      const uid = state.session.user.id;
+      state.realtimeChannel = state.sb
+        .channel(`profile-verify-${uid}`)
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${uid}` },
+          async (payload) => {
+            const nextStatus = payload.new?.status;
+            state.profile = payload.new;
+            if (nextStatus === 'verified') {
+              showToast('Account verified! Welcome to Student Kit SA - 2027.');
+              stopVerificationWatchers();
+              await loadVerifiedContent();
+              renderApp();
+            } else if (nextStatus === 'suspended') {
+              await state.sb.auth.signOut();
+              renderSuspendedScreen();
+            } else {
+              renderApp();
+            }
+          }
+        )
+        .subscribe();
+
+      state.pollTimer = setInterval(async () => {
+        if (!state.sb || !state.session) return;
+        const { data } = await state.sb
+          .from('profiles')
+          .select('*')
+          .eq('id', state.session.user.id)
+          .single();
+        if (data && data.status !== state.profile?.status) {
+          state.profile = data;
+          if (data.status === 'verified') {
+            showToast('Account verified! Unlocking content...');
+            stopVerificationWatchers();
+            await loadVerifiedContent();
+          }
+          renderApp();
+        }
+      }, 15000);
+    }
+
+    function stopVerificationWatchers() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      if (state.realtimeChannel && state.sb) {
+        state.sb.removeChannel(state.realtimeChannel);
+        state.realtimeChannel = null;
+      }
+    }
+
+    async function loadVerifiedContent() {
+      if (!state.sb || !state.session) return;
+      state.loading = true;
+      renderApp();
+
+      const [catsRes, entriesRes, favsRes] = await Promise.all([
+        state.sb.from('categories').select('*').order('sort_order', { ascending: true }),
+        state.sb.from('entries').select('*').order('name', { ascending: true }),
+        state.sb.from('favourites').select('*').eq('user_id', state.session.user.id)
+      ]);
+
+      state.categories = catsRes.data || [];
+      state.entries = entriesRes.data || [];
+      state.favourites = favsRes.data || [];
+      state.loading = false;
+    }
+
+    /* =====================================================================
+       MODAL SYSTEM (FOCUS TRAP + ESC TO CLOSE)
+       ===================================================================== */
+    const modalEl = document.getElementById('appModal');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalBodyEl = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    let previousFocusEl = null;
+
+    function openModal(title, htmlContent) {
+      previousFocusEl = document.activeElement;
+      modalTitleEl.textContent = title;
+      modalBodyEl.innerHTML = htmlContent;
+      if (!modalEl.open) modalEl.showModal();
+      modalCloseBtn.focus();
+    }
+
+    function closeModal() {
+      if (modalEl.open) modalEl.close();
+      if (previousFocusEl && typeof previousFocusEl.focus === 'function') {
+        previousFocusEl.focus();
+      }
+    }
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+    modalEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = modalEl.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    /* =====================================================================
+       AUTH MODALS (SIGN UP, SIGN IN, FORGOT PASSWORD)
+       ===================================================================== */
+    function openAuthModal(mode = 'signin') {
+      if (!state.sb) {
+        showToast('Configure Supabase in Admin Dashboard -> Privacy Policy first.');
+        return;
+      }
+
+      if (mode === 'signup') {
+        openModal('Create Student Account', `
+          <form id="signupForm" class="form-grid" novalidate>
+            <div class="field"><label for="suName">Full Name</label><input id="suName" type="text" required autocomplete="name" /></div>
+            <div class="field"><label for="suEmail">Email Address</label><input id="suEmail" type="email" required autocomplete="email" /></div>
+            <div class="field"><label for="suPhone">Cellphone Number (SA)</label><input id="suPhone" type="tel" required placeholder="082 000 0000" autocomplete="tel" /></div>
+            <div class="field"><label for="suPass">Password (min 8 characters)</label><input id="suPass" type="password" required minlength="8" autocomplete="new-password" /></div>
+            <div class="field"><label for="suConfirm">Confirm Password</label><input id="suConfirm" type="password" required minlength="8" autocomplete="new-password" /></div>
+            <button type="submit" class="btn btn-lime">Sign Up &amp; Continue to Payment</button>
+          </form>
+        `);
+        document.getElementById('signupForm').addEventListener('submit', handleSignUpSubmit);
+        return;
+      }
+
+      if (mode === 'forgot') {
+        openModal('Reset Password', `
+          <form id="forgotForm" class="form-grid" novalidate>
+            <p style="margin:0;color:var(--ink-secondary)">Enter your registered email to receive a password reset link.</p>
+            <div class="field"><label for="fpEmail">Email Address</label><input id="fpEmail" type="email" required autocomplete="email" /></div>
+            <button type="submit" class="btn btn-lime">Send Reset Link</button>
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('signin')">Back to Sign In</button>
+          </form>
+        `);
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = sanitizeInput(document.getElementById('fpEmail').value);
+          const { error } = await state.sb.auth.resetPasswordForEmail(email);
+          if (error) return showToast(error.message);
+          showToast('Password reset link sent.');
+          closeModal();
+        });
+        return;
+      }
+
+      openModal('Sign In to Student Kit SA - 2027', `
+        <form id="signinForm" class="form-grid" novalidate>
+          <div class="field"><label for="siEmail">Email Address</label><input id="siEmail" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="siPass">Password</label><input id="siPass" type="password" required autocomplete="current-password" /></div>
+          <button type="submit" class="btn btn-lime">Sign In</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('forgot')">Forgot Password?</button>
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('signup')">Need an account? Sign Up</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('signinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = sanitizeInput(document.getElementById('siEmail').value);
+        const password = document.getElementById('siPass').value;
+        const { error } = await state.sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast(error.message);
+        closeModal();
+        await refreshSessionAndProfile();
+        showToast('Signed in.');
+      });
+    }
+
+    async function handleSignUpSubmit(e) {
+      e.preventDefault();
+      const fullName = sanitizeInput(document.getElementById('suName').value);
+      const email = sanitizeInput(document.getElementById('suEmail').value);
+      const phone = sanitizeInput(document.getElementById('suPhone').value);
+      const password = document.getElementById('suPass').value;
+      const confirm = document.getElementById('suConfirm').value;
+
+      if (!fullName || !email || !phone) return showToast('Please complete all fields.');
+      if (password.length < 8) return showToast('Password must be at least 8 characters.');
+      if (password !== confirm) return showToast('Passwords do not match.');
+
+      const { data, error } = await state.sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName, phone } }
+      });
+      if (error) return showToast(error.message);
+
+      if (data.user) {
+        await state.sb.from('profiles').upsert({
+          id: data.user.id,
+          full_name: fullName,
+          email,
+          phone,
+          status: 'unpaid'
+        }, { onConflict: 'id' });
+      }
+
+      closeModal();
+      showToast('Account created! Save your login details and pay R30 EFT.');
+      await refreshSessionAndProfile();
+    }
+
+    /* =====================================================================
+       LEGAL MODALS + ADMIN LOGIN SECTION (INSIDE PRIVACY POLICY)
+       ===================================================================== */
+    function openLegalModal(type) {
+      if (type === 'privacy') {
+        const isAdminLoggedIn = Boolean(state.adminToken && state.adminExpiresAt && new Date(state.adminExpiresAt) > new Date());
+        openModal('Privacy Policy — POPIA Compliance & Admin Access', `
+          <p><strong>Effective Date:</strong> 2026 / 2027 Academic Cycle &bull; <strong>Jurisdiction:</strong> Republic of South Africa</p>
+          <p><strong>Information Officer:</strong> Compliance &amp; Privacy Officer, Arcknowledge (South Africa).</p>
+          <p><strong>POPIA Compliance:</strong> We process personal information strictly in accordance with the Protection of Personal Information Act, 4 of 2013 (POPIA).</p>
+          <p><strong>Data Collected &amp; Purpose:</strong> We collect your full name, email address, cellphone number, and proof-of-payment document to create your account, verify your once-off R30 EFT payment, and deliver access to Student Kit SA - 2027.</p>
+          <p><strong>Storage, Retention &amp; Security:</strong> Account and directory records are stored in Supabase Postgres with Row Level Security (RLS), and proof-of-payment files are stored in a private <code>proofs</code> storage bucket under your user ID folder. Records are retained only as long as required for account administration and legal compliance, protected by TLS encryption and access controls.</p>
+          <p><strong>Your POPIA Rights:</strong> You may request access to, correction of, or deletion of your personal information, or lodge a complaint with the Information Regulator of South Africa.</p>
+          <p><strong>Cookies, LocalStorage &amp; Third-Party Links:</strong> We use browser localStorage for session persistence, theme/app state, and Supabase client configuration. External links open third-party websites governed by their own privacy policies.</p>
+          <p><strong>Contact Details:</strong> Reach our Information Officer via the Arcknowledge support channel referenced on your payment receipt.</p>
+          <hr style="border:0;border-top:1.5px solid var(--border-subtle);margin:20px 0" />
+          <section aria-label="Admin Login">
+            <h3 style="margin:0 0 8px;font-size:1rem;font-weight:800">Admin Login</h3>
+            ${isAdminLoggedIn ? `
+              <p style="margin:0 0 12px;color:var(--ink-secondary)">Admin session active until ${escapeHtml(new Date(state.adminExpiresAt).toLocaleTimeString())}.</p>
+              <button type="button" class="btn btn-lime btn-sm" onclick="closeModal(); state.activeTab='admin'; renderApp();">Open Admin Dashboard</button>
+            ` : `
+              <form id="adminLoginForm" class="form-grid" novalidate>
+                <div class="field"><label for="adminPin">Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" required autocomplete="off" /></div>
+                <div class="field"><label for="adminPass">Admin Password</label><input id="adminPass" type="password" required autocomplete="off" /></div>
+                <button type="submit" class="btn btn-dark btn-sm">Authenticate Admin</button>
+              </form>
+            `}
+          </section>
+        `);
+
+        const adminForm = document.getElementById('adminLoginForm');
+        if (adminForm) {
+          adminForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!state.sb) return showToast('Enter Supabase URL and anon key first.');
+            const pin = document.getElementById('adminPin').value;
+            const pass = document.getElementById('adminPass').value;
+            const { data, error } = await state.sb.rpc('admin_login', { p_pin: pin, p_password: pass });
+            if (error) return showToast(error.message);
+            setAdminSession(data.session_token, data.expires_at);
+            closeModal();
+            state.activeTab = 'admin';
+            await loadAdminDashboardData();
+            renderApp();
+            showToast('Admin session unlocked.');
+          });
+        }
+        return;
+      }
+
+      if (type === 'terms-use') {
+        openModal('Terms of Use', `
+          <p><strong>Acceptable Use:</strong> Use Arcknowledge - Student Kit SA - 2027 lawfully and solely for personal student and educational research.</p>
+          <p><strong>Account Responsibility:</strong> You are responsible for keeping your login credentials confidential and for all activity under your account.</p>
+          <p><strong>No Account Sharing:</strong> Each account is for a single individual. Sharing login credentials or redistributing directory access is prohibited.</p>
+          <p><strong>Content Accuracy &amp; Third-Party Links:</strong> While we curate South African educational, career, and student-life resources, availability, eligibility, and external websites may change without notice. Third-party sites operate independently.</p>
+          <p><strong>Suspension &amp; Termination:</strong> Accounts found abusing the platform, sharing access, or submitting falsified payment proofs may be suspended or terminated.</p>
+        `);
+        return;
+      }
+
+      openModal('Terms & Conditions', `
+        <p><strong>Once-Off Fee (R30.00):</strong> Access to Student Kit SA - 2027 requires a once-off payment of R30.00 via EFT to the designated Standard Bank account using your unique payment reference.</p>
+        <p><strong>Non-Refundable Policy:</strong> Once an account is verified and access is provisioned, the R30.00 once-off fee is non-refundable.</p>
+        <p><strong>Verification Timeframe:</strong> After uploading a valid proof of payment and clicking "Done with payment", verification typically takes 30 minutes to 1 hour during operating hours.</p>
+        <p><strong>Proof of Payment &amp; Fraudulent Submissions:</strong> Upload clear PDF, PNG, JPG, or JPEG proof (maximum 10MB). Forged, altered, or fraudulent proofs of payment result in immediate account rejection or suspension and may be reported.</p>
+        <p><strong>Intellectual Property &amp; Liability:</strong> Platform branding, layout, and curation belong to Arcknowledge. The service is provided on an "as-is" basis to the fullest extent permitted under South African law.</p>
+        <p><strong>Changes &amp; Governing Law:</strong> Terms may be updated periodically and are governed by the laws of the Republic of South Africa. Contact support via your payment reference receipt for assistance.</p>
+      `);
+    }
+
+    /* =====================================================================
+       RENDERING: SETUP REQUIRED, SUSPENDED, ONBOARDING & VERIFIED APP
+       ===================================================================== */
+    function renderSetupScreen() {
+      const saved = getSavedConfig();
+      document.getElementById('appRoot').innerHTML = `
+        <section class="hero">
+          <span class="hero-tag">SETUP REQUIRED</span>
+          <h1>Connect Supabase to launch Student Kit SA - 2027</h1>
+          <p>Enter your Supabase Project URL and anon key below (or open Privacy Policy -&gt; Admin Login) to connect Auth, Postgres, Storage, and RLS.</p>
+          <form id="setupConfigForm" class="form-grid" style="max-width:560px">
+            <div class="field"><label for="cfgUrl">Supabase Project URL</label><input id="cfgUrl" type="url" value="${escapeHtml(saved.url)}" placeholder="https://xxxx.supabase.co" required /></div>
+            <div class="field"><label for="cfgAnon">Supabase anon public Key</label><input id="cfgAnon" type="text" value="${escapeHtml(saved.anonKey)}" placeholder="eyJhbGciOi..." required /></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-lime">Save &amp; Connect</button>
+              <button type="button" id="cfgTestBtn" class="btn">Test connection</button>
+            </div>
+            <div id="cfgConnStatus" class="badge">Disconnected</div>
+          </form>
+        </section>
+      `;
+
+      document.getElementById('setupConfigForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        localStorage.setItem(STORAGE_KEYS.SB_URL, sanitizeInput(document.getElementById('cfgUrl').value));
+        localStorage.setItem(STORAGE_KEYS.SB_ANON, sanitizeInput(document.getElementById('cfgAnon').value));
+        if (initSupabaseClient()) {
+          showToast('Supabase connected.');
+          await refreshSessionAndProfile();
+        } else {
+          showToast('Invalid Supabase configuration.');
+        }
+      });
+
+      document.getElementById('cfgTestBtn').addEventListener('click', testSupabaseConnection);
+    }
+
+    async function testSupabaseConnection() {
+      const urlEl = document.getElementById('cfgUrl');
+      const anonEl = document.getElementById('cfgAnon');
+      const statusEl = document.getElementById('cfgConnStatus');
+      const url = sanitizeInput(urlEl ? urlEl.value : getSavedConfig().url);
+      const anon = sanitizeInput(anonEl ? anonEl.value : getSavedConfig().anonKey);
+      if (!url || !anon) return showToast('Enter Supabase URL and anon key first.');
+
+      try {
+        const client = window.supabase.createClient(url, anon);
+        await client.auth.getSession();
+        if (statusEl) {
+          statusEl.textContent = 'Connected';
+          statusEl.className = 'badge badge-verified';
+        }
+        showToast('Connection test succeeded.');
+      } catch {
+        if (statusEl) {
+          statusEl.textContent = 'Disconnected';
+          statusEl.className = 'badge badge-rejected';
+        }
+        showToast('Connection test failed.');
+      }
+    }
+
+    function renderSuspendedScreen() {
+      document.getElementById('appRoot').innerHTML = `
+        <section class="card" style="max-width:560px;margin:32px auto">
+          <span class="badge badge-suspended">SUSPENDED</span>
+          <h1 style="margin:12px 0 8px">Your account is suspended, contact support</h1>
+          <p style="color:var(--ink-secondary)">Access to Arcknowledge - Student Kit SA - 2027 has been suspended. Please contact support with your account email.</p>
+          <button type="button" class="btn btn-lime" onclick="openAuthModal('signin')">Back to Sign In</button>
+        </section>
+      `;
+    }
+
+    function renderLandingPreview() {
+      const previewCategories = [
+        { name: 'Universities', count: 26 },
+        { name: 'TVET Colleges', count: 50 },
+        { name: 'Private Colleges', count: 63 },
+        { name: 'Bursaries', count: 15 },
+        { name: 'Textbook Stores', count: 12 },
+        { name: 'Laptop & Gadget Stores', count: 12 },
+        { name: 'Student Accommodation', count: 14 },
+        { name: 'Banking & Investing', count: 12 },
+        { name: 'Government & Student Funding', count: 12 },
+        { name: 'Student Discounts & Deals', count: 12 },
+        { name: 'Job Portals & Career Pages', count: 12 },
+        { name: 'Mental Health & Support Lines', count: 10 }
+      ];
+
+      document.getElementById('appRoot').innerHTML = `
+        <section class="hero">
+          <span class="hero-tag">EXCLUSIVE 2027 STUDENT EDITION &bull; R30 ONCE-OFF</span>
+          <h1>Arcknowledge — Student Kit SA - 2027</h1>
+          <p>South Africa's curated student directory across universities, TVET &amp; private colleges, bursaries, banking, discounts, housing, careers, and student life. Only registered and verified accounts unlock entries.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button type="button" class="btn btn-lime" onclick="openAuthModal('signup')">Sign Up Now (R30 Once-Off)</button>
+            <button type="button" class="btn" onclick="openAuthModal('signin')">Sign In</button>
+          </div>
+        </section>
+
+        <div class="locked-banner">
+          <div>
+            <strong>Exclusive Locked Preview</strong>
+            <div style="font-size:0.88rem;color:var(--ink-muted)">Category entry lists remain locked and collapsed until your account is verified.</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-lime" onclick="openAuthModal('signup')">Unlock Full Access</button>
+        </div>
+
+        <div class="bento-grid" aria-label="Locked category preview">
+          ${previewCategories.map((cat) => `
+            <article class="bento-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <h2 style="margin:0;font-size:1rem;font-weight:800">${escapeHtml(cat.name)}</h2>
+                  <span class="badge">${cat.count} entries</span>
+                </div>
+                <p class="locked-preview" style="margin:10px 0 0;font-size:0.86rem;color:var(--ink-muted)">
+                  Verified student links, portals, and direct application resources.
+                </p>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted)">Locked &bull; Collapsed</span>
+                <button type="button" class="btn btn-sm" onclick="openAuthModal('signup')">Verify</button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderOnboardingScreen() {
+      const userId = state.session?.user?.id || '';
+      const shortRef = userId ? `AK27-${userId.slice(0, 8).toUpperCase()}` : 'AK27-STUDENT';
+      const status = state.profile?.status || 'unpaid';
+      const isPending = status === 'pending';
+
+      document.getElementById('appRoot').innerHTML = `
+        <section class="card" style="max-width:740px;margin:0 auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <span class="badge badge-${escapeHtml(status)}">Status: ${escapeHtml(status)}</span>
+              <h1 style="margin:10px 0 6px;font-size:1.6rem">Complete Your R30 EFT Onboarding</h1>
+              <p style="margin:0;color:var(--ink-secondary)">Profile: <strong>${escapeHtml(state.profile?.full_name || '')}</strong> (${escapeHtml(state.profile?.email || '')})</p>
+            </div>
+          </div>
+
+          <ol style="padding-left:20px;margin:18px 0;color:var(--ink-secondary)">
+            <li><strong>Register an account and save your login details somewhere safe.</strong></li>
+            <li><strong>Pay a once-off fee of R30 by EFT to the bank account below.</strong></li>
+            <li><strong>Upload proof of payment.</strong></li>
+          </ol>
+
+          <div class="card" style="background:var(--bg-surface);margin-bottom:20px">
+            <h2 style="margin:0 0 10px;font-size:1.05rem;font-weight:800">Standard Bank EFT Details (R 30.00 Once-Off)</h2>
+            ${[
+              ['Bank name', BANK_DETAILS.bankName],
+              ['Branch code', BANK_DETAILS.branchCode],
+              ['Account holder', BANK_DETAILS.accountHolder],
+              ['Account number', BANK_DETAILS.accountNumber],
+              ['Account type', BANK_DETAILS.accountType],
+              ['SWIFT code', BANK_DETAILS.swiftCode],
+              ['Unique payment reference', shortRef]
+            ].map(([label, val]) => `
+              <div class="bank-row">
+                <div>
+                  <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:700">${escapeHtml(label)}</div>
+                  <div style="font-weight:800">${escapeHtml(val)}</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-copy="${escapeHtml(val)}">Copy</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="field" style="margin-bottom:16px">
+            <label for="proofFileInput">Proof of Payment (PDF, PNG, JPG, JPEG &bull; Max 10MB)</label>
+            <input id="proofFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" />
+            <div id="proofErrorMsg" style="color:#B91C1C;font-size:0.84rem;font-weight:700;margin-top:6px"></div>
+            <div id="proofPreviewBox" style="margin-top:8px;font-size:0.88rem;font-weight:600"></div>
+            <div class="progress-track" aria-hidden="true"><div id="proofProgressBar" class="progress-bar"></div></div>
+          </div>
+
+          <button type="button" id="donePaymentBtn" class="btn btn-lime" disabled>Done with payment</button>
+
+          ${isPending ? `
+            <div class="card" style="background:#FEF9C3;margin-top:20px">
+              <strong>Thank you! Your account will be verified within 30 minutes to an hour.</strong>
+              <p style="margin:6px 0 0;font-size:0.9rem">This screen automatically checks and unlocks once your status becomes <code>verified</code>.</p>
+            </div>
+          ` : ''}
+        </section>
+      `;
+
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-copy')));
+      });
+
+      let uploadedProofPath = null;
+      const fileInput = document.getElementById('proofFileInput');
+      const errorEl = document.getElementById('proofErrorMsg');
+      const previewEl = document.getElementById('proofPreviewBox');
+      const progressEl = document.getElementById('proofProgressBar');
+      const doneBtn = document.getElementById('donePaymentBtn');
+
+      fileInput.addEventListener('change', async () => {
+        errorEl.textContent = '';
+        previewEl.innerHTML = '';
+        progressEl.style.width = '0%';
+        doneBtn.disabled = true;
+        uploadedProofPath = null;
+
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        const allowedExt = ['pdf', 'png', 'jpg', 'jpeg'];
+        const allowedMime = ['application/pdf', 'image/png', 'image/jpeg'];
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const maxBytes = 10 * 1024 * 1024;
+
+        if (!allowedExt.includes(ext) || !allowedMime.includes(file.type)) {
+          errorEl.textContent = 'Invalid file type. Only PDF, PNG, JPG, and JPEG files are accepted.';
+          return;
+        }
+        if (file.size > maxBytes) {
+          errorEl.textContent = 'File exceeds the 10MB maximum size limit.';
+          return;
+        }
+
+        previewEl.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        if (file.type.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(file);
+          img.alt = 'Proof of payment preview';
+          img.style.maxHeight = '160px';
+          img.style.borderRadius = '12px';
+          img.style.display = 'block';
+          img.style.marginTop = '8px';
+          previewEl.appendChild(img);
+        }
+
+        progressEl.style.width = '45%';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${userId}/${Date.now()}_${safeName}`;
+
+        const { error: upErr } = await state.sb.storage.from('proofs').upload(path, file, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: file.type
+        });
+
+        if (upErr) {
+          progressEl.style.width = '0%';
+          errorEl.textContent = `Upload failed: ${upErr.message}`;
+          return;
+        }
+
+        const { error: payErr } = await state.sb.from('payments').insert({
+          user_id: userId,
+          reference_code: shortRef,
+          amount_zar: 30.00,
+          proof_path: path,
+          status: 'pending'
+        });
+
+        if (payErr) {
+          progressEl.style.width = '0%';
+          errorEl.textContent = `Could not record payment: ${payErr.message}`;
+          return;
+        }
+
+        progressEl.style.width = '100%';
+        uploadedProofPath = path;
+        doneBtn.disabled = false;
+        showToast('Proof uploaded! Click "Done with payment" to submit.');
+      });
+
+      doneBtn.addEventListener('click', async () => {
+        if (!uploadedProofPath) {
+          errorEl.textContent = 'Please upload a valid proof of payment first.';
+          return;
+        }
+        doneBtn.disabled = true;
+        const { error } = await state.sb.rpc('submit_payment_pending', { p_proof_path: uploadedProofPath });
+        if (error) {
+          const { error: directErr } = await state.sb
+            .from('profiles')
+            .update({ status: 'pending' })
+            .eq('id', userId);
+          if (directErr) {
+            showToast(directErr.message);
+            doneBtn.disabled = false;
+            return;
+          }
+        }
+        state.profile.status = 'pending';
+        startVerificationWatchers();
+        renderApp();
+        showToast('Thank you! Your account will be verified within 30 minutes to an hour.');
+      });
+    }
+
+    function isFavourite(type, itemId) {
+      return state.favourites.some((f) => f.type === type && String(f.item_id) === String(itemId));
+    }
+
+    async function toggleFavourite(type, itemId) {
+      if (!state.sb || !state.session) return;
+      const exists = isFavourite(type, itemId);
+      const prev = [...state.favourites];
+
+      if (exists) {
+        state.favourites = state.favourites.filter((f) => !(f.type === type && String(f.item_id) === String(itemId)));
+      } else {
+        state.favourites.push({ id: `temp-${Date.now()}`, user_id: state.session.user.id, type, item_id: String(itemId) });
+      }
+      renderApp();
+
+      try {
+        if (exists) {
+          const { error } = await state.sb
+            .from('favourites')
+            .delete()
+            .eq('user_id', state.session.user.id)
+            .eq('type', type)
+            .eq('item_id', String(itemId));
+          if (error) throw error;
+        } else {
+          const { error } = await state.sb
+            .from('favourites')
+            .insert({ user_id: state.session.user.id, type, item_id: String(itemId) });
+          if (error) throw error;
+        }
+      } catch (err) {
+        state.favourites = prev;
+        renderApp();
+        showToast(`Could not update favourite: ${err.message}`);
+      }
+    }
+
+    function renderVerifiedApp() {
+      const root = document.getElementById('appRoot');
+      if (state.loading) {
+        root.innerHTML = `
+          <div class="bento-grid">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+        `;
+        return;
+      }
+
+      const hasAdmin = Boolean(state.adminToken && state.adminExpiresAt && new Date(state.adminExpiresAt) > new Date());
+
+      root.innerHTML = `
+        <div class="tabs" role="tablist" aria-label="Verified sections">
+          <button type="button" class="tab-btn" role="tab" aria-selected="${state.activeTab === 'directory'}" data-tab="directory">Directory</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="${state.activeTab === 'favourites'}" data-tab="favourites">Favourites (${state.favourites.length})</button>
+          ${hasAdmin ? `<button type="button" class="tab-btn" role="tab" aria-selected="${state.activeTab === 'admin'}" data-tab="admin">Admin Dashboard</button>` : ''}
+        </div>
+        <div id="tabContent"></div>
+      `;
+
+      root.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          state.activeTab = btn.getAttribute('data-tab');
+          if (state.activeTab === 'admin') await loadAdminDashboardData();
+          renderApp();
+        });
+      });
+
+      if (state.activeTab === 'favourites') {
+        renderFavouritesTab(document.getElementById('tabContent'));
+      } else if (state.activeTab === 'admin' && hasAdmin) {
+        renderAdminTab(document.getElementById('tabContent'));
+      } else {
+        renderDirectoryTab(document.getElementById('tabContent'));
+      }
+    }
+
+    let searchDebounceTimer = null;
+
+    function renderDirectoryTab(container) {
+      const q = (state.globalSearch || '').trim().toLowerCase();
+      const matchingEntries = q
+        ? state.entries.filter((e) => e.name.toLowerCase().includes(q) || e.description.toLowerCase().includes(q))
+        : [];
+
+      container.innerHTML = `
+        <div class="field" style="margin-bottom:20px">
+          <label for="globalSearchInput">Global Search (Press / to focus)</label>
+          <input id="globalSearchInput" type="search" value="${escapeHtml(state.globalSearch)}" placeholder="Search across all categories and entries..." />
+        </div>
+
+        ${q ? `
+          <section class="card" style="margin-bottom:24px" aria-label="Global search results">
+            <h2 style="margin:0 0 12px;font-size:1.15rem">Search Results (${matchingEntries.length})</h2>
+            ${matchingEntries.length === 0 ? `
+              <p style="margin:0;color:var(--ink-muted)">No matching entries found for "${escapeHtml(state.globalSearch)}".</p>
+            ` : renderGroupedSearchResults(matchingEntries, state.globalSearch)}
+          </section>
+        ` : ''}
+
+        <div class="bento-grid">
+          ${state.categories.map((cat) => {
+            const catEntriesAll = state.entries.filter((e) => e.category_id === cat.id);
+            const isOpen = state.expandedCategories.has(cat.id);
+            const localQ = (state.categorySearches[cat.id] || '').trim().toLowerCase();
+            const filteredEntries = localQ
+              ? catEntriesAll.filter((e) => e.name.toLowerCase().includes(localQ) || e.description.toLowerCase().includes(localQ))
+              : catEntriesAll;
+            const favCat = isFavourite('category', cat.id);
+
+            return `
+              <article class="bento-card" style="${isOpen ? 'grid-column: 1 / -1;' : ''}">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                    <div>
+                      <h3 style="margin:0;font-size:1.05rem;font-weight:800">${highlightMatch(cat.name, state.globalSearch)}</h3>
+                      <p style="margin:4px 0 0;font-size:0.86rem;color:var(--ink-secondary)">${escapeHtml(cat.description)}</p>
+                    </div>
+                    <button type="button" class="btn btn-sm" aria-pressed="${favCat}" aria-label="Favourite ${escapeHtml(cat.name)}" onclick="toggleFavourite('category', '${escapeHtml(cat.id)}')">
+                      ${favCat ? '&#9829;' : '&#9825;'}
+                    </button>
+                  </div>
+
+                  ${isOpen ? `
+                    <div style="margin-top:14px">
+                      <input type="search" class="cat-local-search" data-cat-id="${escapeHtml(cat.id)}" value="${escapeHtml(state.categorySearches[cat.id] || '')}" placeholder="Filter ${escapeHtml(cat.name)}..." style="width:100%;min-height:40px;padding:8px 12px;border:1.5px solid var(--border-subtle);border-radius:10px" />
+                      <div class="entry-list">
+                        ${filteredEntries.length === 0 ? `<p style="color:var(--ink-muted);margin:6px 0">No entries match.</p>` : filteredEntries.map((ent) => {
+                          const favEnt = isFavourite('entry', ent.id);
+                          const safeUrl = isSafeHttpsUrl(ent.url) ? ent.url : '#';
+                          return `
+                            <div class="entry-item">
+                              <div>
+                                <div style="font-weight:800">${highlightMatch(ent.name, state.categorySearches[cat.id] || state.globalSearch)}</div>
+                                <div style="font-size:0.86rem;color:var(--ink-secondary)">${escapeHtml(ent.description)}</div>
+                              </div>
+                              <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+                                <button type="button" class="btn btn-sm" aria-pressed="${favEnt}" aria-label="Favourite ${escapeHtml(ent.name)}" onclick="toggleFavourite('entry', '${escapeHtml(ent.id)}')">${favEnt ? '&#9829;' : '&#9825;'}</button>
+                                <a class="btn btn-sm btn-lime" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit</a>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                  <span class="badge">${catEntriesAll.length} entries</span>
+                  <button type="button" class="btn btn-sm" aria-expanded="${isOpen}" onclick="toggleCategoryAccordion('${escapeHtml(cat.id)}')">
+                    ${isOpen ? 'Collapse' : 'Open'}
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const gInput = document.getElementById('globalSearchInput');
+      gInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          state.globalSearch = val;
+          renderApp();
+          const nextInput = document.getElementById('globalSearchInput');
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.setSelectionRange(val.length, val.length);
+          }
+        }, 180);
+      });
+
+      container.querySelectorAll('.cat-local-search').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const cid = inp.getAttribute('data-cat-id');
+          state.categorySearches[cid] = e.target.value;
+          renderApp();
+        });
+      });
+    }
+
+    function renderGroupedSearchResults(entries, q) {
+      const grouped = new Map();
+      for (const e of entries) {
+        if (!grouped.has(e.category_id)) grouped.set(e.category_id, []);
+        grouped.get(e.category_id).push(e);
+      }
+
+      let html = '';
+      for (const [catId, list] of grouped.entries()) {
+        const cat = state.categories.find((c) => c.id === catId);
+        html += `<div style="margin-bottom:14px"><div style="font-weight:800;margin-bottom:6px">${escapeHtml(cat ? cat.name : 'Category')}</div>`;
+        html += list.map((ent) => {
+          const safeUrl = isSafeHttpsUrl(ent.url) ? ent.url : '#';
+          return `
+            <div class="entry-item" style="margin-bottom:8px">
+              <div>
+                <div style="font-weight:800">${highlightMatch(ent.name, q)}</div>
+                <div style="font-size:0.85rem;color:var(--ink-secondary)">${highlightMatch(ent.description, q)}</div>
+              </div>
+              <a class="btn btn-sm btn-lime" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit</a>
+            </div>
+          `;
+        }).join('');
+        html += '</div>';
+      }
+      return html;
+    }
+
+    function toggleCategoryAccordion(catId) {
+      if (state.expandedCategories.has(catId)) {
+        state.expandedCategories.delete(catId);
+      } else {
+        state.expandedCategories.add(catId);
+      }
+      renderApp();
+    }
+
+    function renderFavouritesTab(container) {
+      const fq = (state.favSearch || '').trim().toLowerCase();
+      const favCats = state.categories.filter(
+        (c) => isFavourite('category', c.id) && (!fq || c.name.toLowerCase().includes(fq) || c.description.toLowerCase().includes(fq))
+      );
+      const favEnts = state.entries.filter(
+        (e) => isFavourite('entry', e.id) && (!fq || e.name.toLowerCase().includes(fq) || e.description.toLowerCase().includes(fq))
+      );
+
+      container.innerHTML = `
+        <div class="field" style="margin-bottom:18px">
+          <label for="favSearchInput">Search Favourites</label>
+          <input id="favSearchInput" type="search" value="${escapeHtml(state.favSearch)}" placeholder="Filter saved categories and entries..." />
+        </div>
+        <h2 style="margin:0 0 10px;font-size:1.1rem">Favourite Categories (${favCats.length})</h2>
+        ${favCats.length === 0 ? '<p style="color:var(--ink-muted)">No favourite categories yet.</p>' : `
+          <div class="bento-grid" style="margin-bottom:24px">
+            ${favCats.map((c) => `
+              <div class="bento-card">
+                <div><strong>${escapeHtml(c.name)}</strong><p style="margin:4px 0 0;font-size:0.85rem;color:var(--ink-secondary)">${escapeHtml(c.description)}</p></div>
+                <button type="button" class="btn btn-sm" onclick="toggleFavourite('category', '${escapeHtml(c.id)}')">Remove &#9829;</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+        <h2 style="margin:0 0 10px;font-size:1.1rem">Favourite Entries (${favEnts.length})</h2>
+        ${favEnts.length === 0 ? '<p style="color:var(--ink-muted)">No favourite entries yet.</p>' : `
+          <div class="entry-list">
+            ${favEnts.map((e) => {
+              const safeUrl = isSafeHttpsUrl(e.url) ? e.url : '#';
+              return `
+                <div class="entry-item">
+                  <div><strong>${escapeHtml(e.name)}</strong><div style="font-size:0.85rem;color:var(--ink-secondary)">${escapeHtml(e.description)}</div></div>
+                  <div style="display:flex;gap:8px">
+                    <button type="button" class="btn btn-sm" onclick="toggleFavourite('entry', '${escapeHtml(e.id)}')">Remove &#9829;</button>
+                    <a class="btn btn-sm btn-lime" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit</a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+
+      document.getElementById('favSearchInput').addEventListener('input', (e) => {
+        state.favSearch = e.target.value;
+        renderApp();
+      });
+    }
+
+    /* =====================================================================
+       ADMIN DASHBOARD
+       ===================================================================== */
+    async function loadAdminDashboardData() {
+      if (!state.sb || !state.adminToken) return;
+      const { data, error } = await state.sb.rpc('admin_get_dashboard', { p_token: state.adminToken });
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      state.adminData = data;
+    }
+
+    function renderAdminTab(container) {
+      const cfg = getSavedConfig();
+      const d = state.adminData || {
+        total_users: 0,
+        verified_users: 0,
+        pending_users: 0,
+        suspended_users: 0,
+        earnings_zar: 0,
+        users: []
+      };
+
+      const filteredUsers = (d.users || []).filter((u) => {
+        const matchesStatus = state.adminUserStatusFilter === 'all' || u.status === state.adminUserStatusFilter;
+        const q = (state.adminUserSearch || '').trim().toLowerCase();
+        const matchesQuery = !q
+          || (u.full_name || '').toLowerCase().includes(q)
+          || (u.email || '').toLowerCase().includes(q)
+          || (u.phone || '').toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const pageSize = 8;
+      const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
+      if (state.adminPage > totalPages) state.adminPage = totalPages;
+      const pageUsers = filteredUsers.slice((state.adminPage - 1) * pageSize, state.adminPage * pageSize);
+
+      container.innerHTML = `
+        <section class="card" style="margin-bottom:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+            <h2 style="margin:0;font-size:1.25rem">Admin Dashboard</h2>
+            <button type="button" id="adminLogoutBtn" class="btn btn-sm">Admin Log Out</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div>Total Users</div><div class="stat-num">${Number(d.total_users || 0)}</div></div>
+            <div class="stat-box"><div>Verified Users</div><div class="stat-num">${Number(d.verified_users || 0)}</div></div>
+            <div class="stat-box"><div>Pending Users</div><div class="stat-num">${Number(d.pending_users || 0)}</div></div>
+            <div class="stat-box"><div>Suspended Users</div><div class="stat-num">${Number(d.suspended_users || 0)}</div></div>
+            <div class="stat-box" style="background:var(--lime-soft);border-color:var(--ink-primary)">
+              <div>Total Earnings (Verified &times; R30)</div>
+              <div class="stat-num">${escapeHtml(formatRand(Number(d.verified_users || 0) * 30))}</div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-surface);margin-bottom:20px">
+            <h3 style="margin:0 0 10px;font-size:1rem">Supabase Configuration</h3>
+            <form id="adminSbConfigForm" class="form-grid">
+              <div class="field"><label for="admSbUrl">Supabase URL</label><input id="admSbUrl" type="url" value="${escapeHtml(cfg.url)}" required /></div>
+              <div class="field"><label for="admSbAnon">Supabase anon Key</label><input id="admSbAnon" type="text" value="${escapeHtml(cfg.anonKey)}" required /></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <button type="submit" class="btn btn-lime btn-sm">Save Config</button>
+                <button type="button" id="admTestConnBtn" class="btn btn-sm">Test connection</button>
+                <span id="admConnBadge" class="badge ${state.sb ? 'badge-verified' : ''}">${state.sb ? 'Connected' : 'Disconnected'}</span>
+              </div>
+            </form>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+            <h3 style="margin:0;font-size:1.05rem">User Management</h3>
+            <button type="button" id="adminAddUserBtn" class="btn btn-lime btn-sm">+ Add User</button>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <input id="adminUserSearchInput" type="search" value="${escapeHtml(state.adminUserSearch)}" placeholder="Search name, email, phone..." style="min-height:40px;padding:8px 12px;border:1.5px solid var(--border-subtle);border-radius:10px;flex:1;min-width:200px" />
+            <select id="adminStatusFilterSelect" style="min-height:40px;padding:8px 12px;border:1.5px solid var(--border-subtle);border-radius:10px">
+              ${['all', 'unpaid', 'pending', 'verified', 'suspended', 'rejected'].map((st) => `
+                <option value="${st}" ${state.adminUserStatusFilter === st ? 'selected' : ''}>Status: ${st}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Signed Up</th><th>Proof</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pageUsers.length === 0 ? `<tr><td colspan="7">No users match filter.</td></tr>` : pageUsers.map((u) => `
+                  <tr>
+                    <td><strong>${escapeHtml(u.full_name)}</strong></td>
+                    <td>${escapeHtml(u.email)}</td>
+                    <td>${escapeHtml(u.phone)}</td>
+                    <td><span class="badge badge-${escapeHtml(u.status)}">${escapeHtml(u.status)}</span></td>
+                    <td>${escapeHtml(new Date(u.created_at).toLocaleDateString('en-ZA'))}</td>
+                    <td>
+                      ${u.proof_path ? `<button type="button" class="btn btn-sm" onclick="viewUserProof('${escapeHtml(u.proof_path)}')">Proof</button>` : '<span style="color:var(--ink-muted)">None</span>'}
+                    </td>
+                    <td style="white-space:nowrap">
+                      <button type="button" class="btn btn-sm btn-lime" onclick="adminChangeStatus('${escapeHtml(u.id)}', 'verified')">Verify</button>
+                      <button type="button" class="btn btn-sm" onclick="adminChangeStatus('${escapeHtml(u.id)}', 'rejected')">Reject</button>
+                      <button type="button" class="btn btn-sm" onclick="adminChangeStatus('${escapeHtml(u.id)}', '${u.status === 'suspended' ? 'verified' : 'suspended'}')">${u.status === 'suspended' ? 'Unsuspend' : 'Suspend'}</button>
+                      <button type="button" class="btn btn-sm" onclick="openAdminEditUserModal('${escapeHtml(u.id)}')">Edit</button>
+                      <button type="button" class="btn btn-sm" onclick="confirmAdminDeleteUser('${escapeHtml(u.id)}', '${escapeHtml(u.email)}')">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <span style="font-size:0.85rem">Page ${state.adminPage} of ${totalPages}</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-sm" ${state.adminPage <= 1 ? 'disabled' : ''} onclick="state.adminPage--; renderApp();">Prev</button>
+              <button type="button" class="btn btn-sm" ${state.adminPage >= totalPages ? 'disabled' : ''} onclick="state.adminPage++; renderApp();">Next</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+        if (state.sb && state.adminToken) {
+          await state.sb.rpc('admin_logout', { p_token: state.adminToken });
+        }
+        setAdminSession(null, null);
+        state.adminData = null;
+        state.activeTab = 'directory';
+        renderApp();
+        showToast('Admin logged out.');
+      });
+
+      document.getElementById('adminSbConfigForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        localStorage.setItem(STORAGE_KEYS.SB_URL, sanitizeInput(document.getElementById('admSbUrl').value));
+        localStorage.setItem(STORAGE_KEYS.SB_ANON, sanitizeInput(document.getElementById('admSbAnon').value));
+        initSupabaseClient();
+        showToast('Supabase config saved.');
+        renderApp();
+      });
+
+      document.getElementById('admTestConnBtn').addEventListener('click', async () => {
+        await testSupabaseConnection();
+        const badge = document.getElementById('admConnBadge');
+        if (badge) badge.textContent = state.sb ? 'Connected' : 'Disconnected';
+      });
+
+      document.getElementById('adminUserSearchInput').addEventListener('input', (e) => {
+        state.adminUserSearch = e.target.value;
+        state.adminPage = 1;
+        renderApp();
+      });
+
+      document.getElementById('adminStatusFilterSelect').addEventListener('change', (e) => {
+        state.adminUserStatusFilter = e.target.value;
+        state.adminPage = 1;
+        renderApp();
+      });
+
+      document.getElementById('adminAddUserBtn').addEventListener('click', openAdminAddUserModal);
+    }
+
+    async function viewUserProof(proofPath) {
+      if (!state.sb || !proofPath) return;
+      const { data, error } = await state.sb.storage.from('proofs').createSignedUrl(proofPath, 120);
+      if (error || !data?.signedUrl) return showToast('Could not generate signed URL.');
+      openModal('Proof of Payment', `
+        <p style="margin-top:0">Signed URL expires in 120 seconds: <code>${escapeHtml(proofPath)}</code></p>
+        <a class="btn btn-lime btn-sm" href="${escapeHtml(data.signedUrl)}" target="_blank" rel="noopener noreferrer">Open / Download Proof</a>
+      `);
+    }
+
+    async function adminChangeStatus(userId, nextStatus) {
+      const { error } = await state.sb.rpc('admin_update_user_status', {
+        p_token: state.adminToken,
+        p_user_id: userId,
+        p_status: nextStatus
+      });
+      if (error) return showToast(error.message);
+      showToast(`User status updated to ${nextStatus}.`);
+      await loadAdminDashboardData();
+      renderApp();
+    }
+
+    function openAdminAddUserModal() {
+      openModal('Create User Account', `
+        <form id="admAddUserForm" class="form-grid" novalidate>
+          <div class="field"><label for="auName">Full Name</label><input id="auName" type="text" required /></div>
+          <div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" required /></div>
+          <div class="field"><label for="auPhone">Phone</label><input id="auPhone" type="tel" required /></div>
+          <div class="field"><label for="auPass">Temporary Password (min 8 chars)</label><input id="auPass" type="password" minlength="8" required /></div>
+          <div class="field"><label for="auStatus">Status</label>
+            <select id="auStatus">
+              <option value="verified" selected>verified</option>
+              <option value="pending">pending</option>
+              <option value="unpaid">unpaid</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-lime">Create User</button>
+        </form>
+      `);
+      document.getElementById('admAddUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { error } = await state.sb.rpc('admin_create_user', {
+          p_token: state.adminToken,
+          p_full_name: sanitizeInput(document.getElementById('auName').value),
+          p_email: sanitizeInput(document.getElementById('auEmail').value),
+          p_phone: sanitizeInput(document.getElementById('auPhone').value),
+          p_password: document.getElementById('auPass').value,
+          p_status: document.getElementById('auStatus').value
+        });
+        if (error) return showToast(error.message);
+        closeModal();
+        showToast('User created.');
+        await loadAdminDashboardData();
+        renderApp();
+      });
+    }
+
+    function openAdminEditUserModal(userId) {
+      const u = (state.adminData?.users || []).find((item) => item.id === userId);
+      if (!u) return;
+      openModal('Edit User Profile', `
+        <form id="admEditUserForm" class="form-grid" novalidate>
+          <div class="field"><label for="euName">Full Name</label><input id="euName" type="text" value="${escapeHtml(u.full_name)}" required /></div>
+          <div class="field"><label for="euEmail">Email</label><input id="euEmail" type="email" value="${escapeHtml(u.email)}" required /></div>
+          <div class="field"><label for="euPhone">Phone</label><input id="euPhone" type="tel" value="${escapeHtml(u.phone)}" required /></div>
+          <div class="field"><label for="euStatus">Status</label>
+            <select id="euStatus">
+              ${['unpaid', 'pending', 'verified', 'suspended', 'rejected'].map((st) => `
+                <option value="${st}" ${u.status === st ? 'selected' : ''}>${st}</option>
+              `).join('')}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-lime">Save Changes</button>
+        </form>
+      `);
+      document.getElementById('admEditUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { error } = await state.sb.rpc('admin_edit_user', {
+          p_token: state.adminToken,
+          p_user_id: userId,
+          p_full_name: sanitizeInput(document.getElementById('euName').value),
+          p_email: sanitizeInput(document.getElementById('euEmail').value),
+          p_phone: sanitizeInput(document.getElementById('euPhone').value),
+          p_status: document.getElementById('euStatus').value
+        });
+        if (error) return showToast(error.message);
+        closeModal();
+        showToast('User updated.');
+        await loadAdminDashboardData();
+        renderApp();
+      });
+    }
+
+    function confirmAdminDeleteUser(userId, email) {
+      openModal('Confirm User Deletion', `
+        <p style="margin-top:0">Delete user <strong>${escapeHtml(email)}</strong>? This removes their profile and cannot be undone.</p>
+        <div style="display:flex;gap:10px">
+          <button type="button" id="confirmDelBtn" class="btn btn-dark btn-sm">Confirm Delete</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+      document.getElementById('confirmDelBtn').addEventListener('click', async () => {
+        const { error } = await state.sb.rpc('admin_delete_user', {
+          p_token: state.adminToken,
+          p_user_id: userId
+        });
+        if (error) return showToast(error.message);
+        closeModal();
+        showToast('User deleted.');
+        await loadAdminDashboardData();
+        renderApp();
+      });
+    }
+
+    /* =====================================================================
+       TOP-LEVEL RENDER & PWA LIFECYCLE
+       ===================================================================== */
+    function renderApp() {
+      const signedIn = Boolean(state.session);
+      const status = state.profile?.status || 'unpaid';
+      const badge = document.getElementById('navStatusBadge');
+      const signInBtn = document.getElementById('navSignInBtn');
+      const signUpBtn = document.getElementById('navSignUpBtn');
+      const signOutBtn = document.getElementById('navSignOutBtn');
+      const bottomPrimaryBtn = document.getElementById('bottomPrimaryBtn');
+
+      signInBtn.hidden = signedIn;
+      signUpBtn.hidden = signedIn;
+      signOutBtn.hidden = !signedIn;
+
+      if (signedIn) {
+        badge.hidden = false;
+        badge.textContent = status;
+        badge.className = `badge badge-${status}`;
+        bottomPrimaryBtn.textContent = status === 'verified' ? 'Directory' : 'Payment';
+        bottomPrimaryBtn.onclick = () => {
+          state.activeTab = 'directory';
+          renderApp();
+        };
+      } else {
+        badge.hidden = true;
+        bottomPrimaryBtn.textContent = 'Sign Up';
+        bottomPrimaryBtn.onclick = () => openAuthModal('signup');
+      }
+
+      if (!initSupabaseClient()) {
+        renderSetupScreen();
+        return;
+      }
+
+      if (!signedIn) {
+        renderLandingPreview();
+        return;
+      }
+
+      if (status === 'verified') {
+        renderVerifiedApp();
+      } else {
+        renderOnboardingScreen();
+      }
+    }
+
+    document.getElementById('navSignInBtn').addEventListener('click', () => openAuthModal('signin'));
+    document.getElementById('navSignUpBtn').addEventListener('click', () => openAuthModal('signup'));
+    document.getElementById('navSignOutBtn').addEventListener('click', async () => {
+      if (state.sb) await state.sb.auth.signOut();
+      state.session = null;
+      state.profile = null;
+      stopVerificationWatchers();
+      renderApp();
+      showToast('Signed out.');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !modalEl.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        const searchInp = document.getElementById('globalSearchInput');
+        if (searchInp) {
+          e.preventDefault();
+          searchInp.focus();
+        }
+      }
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.hidden = false;
+    });
+
+    document.getElementById('installPwaBtn').addEventListener('click', async () => {
+      if (!state.deferredPrompt) return;
+      state.deferredPrompt.prompt();
+      await state.deferredPrompt.userChoice;
+      state.deferredPrompt = null;
+      document.getElementById('installPwaBtn').hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    (async function boot() {
+      loadAdminSessionFromStorage();
+      if (initSupabaseClient()) {
+        await refreshSessionAndProfile();
+        state.sb.auth.onAuthStateChange(async () => {
+          await refreshSessionAndProfile();
+        });
+      } else {
+        renderSetupScreen();
+      }
+    })();
+  </script>
+</body>
+</html>
