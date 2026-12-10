@@ -18,7 +18,7 @@
     :root {
       --bg-page: #FFFFFF;
       --bg-surface: #F8FAFC;
-      --bg-glass: rgba(255, 255, 255, 0.85);
+      --bg-glass: rgba(255, 255, 255, 0.86);
       --ink-primary: #0A0A0A;
       --ink-secondary: #3F3F46;
       --ink-muted: #52525B;
@@ -42,7 +42,7 @@
       margin: 0;
       font-family: var(--font-sans);
       background:
-        radial-gradient(circle at 88% 8%, rgba(182, 255, 0, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(182, 255, 0, 0.24), transparent 36%),
         radial-gradient(circle at 12% 24%, rgba(182, 255, 0, 0.14), transparent 32%),
         var(--bg-page);
       color: var(--ink-primary);
@@ -138,7 +138,7 @@
     }
 
     /* =====================================================================
-       3. BUTTONS, BADGES & BENTO CARDS
+       3. BUTTONS, BADGES, BENTO CARDS & ADMIN CONTROLS
        ===================================================================== */
     .btn {
       display: inline-flex;
@@ -324,31 +324,60 @@
       font-size: 0.95rem;
     }
 
-    .bank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
-    .bank-row:last-child { border-bottom: 0; }
+    th { font-weight: 800; background: var(--bg-surface); }
 
-    .progress-track {
+    .table-wrap { overflow-x: auto; }
+
+    .proof-frame {
       width: 100%;
-      height: 10px;
-      background: var(--border-subtle);
-      border-radius: var(--radius-pill);
+      min-height: 320px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      margin: 12px 0 16px;
       overflow: hidden;
-      margin-top: 10px;
     }
 
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--lime);
-      transition: width 220ms ease;
+    .proof-frame img, .proof-frame iframe {
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 10px;
+      border: 0;
     }
 
     .toast-region {
@@ -374,8 +403,8 @@
     }
 
     dialog.modal {
-      width: min(720px, calc(100vw - 24px));
-      max-height: 86dvh;
+      width: min(760px, calc(100vw - 24px));
+      max-height: 88dvh;
       border: 2px solid var(--ink-primary);
       border-radius: var(--radius-lg);
       padding: 0;
@@ -401,7 +430,7 @@
     .modal-body {
       padding: 22px;
       overflow-y: auto;
-      max-height: calc(86dvh - 76px);
+      max-height: calc(88dvh - 76px);
     }
 
     .footer {
@@ -527,7 +556,7 @@
 
       if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE = 'arcknowledge-sksa-2027-single-v1';
+          const CACHE = 'arcknowledge-sksa-2027-single-v3';
           self.addEventListener('install', (e) => {
             e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'])));
             self.skipWaiting();
@@ -548,21 +577,14 @@
     })();
 
     /* =====================================================================
-       CONFIG, SECURITY & STATE
+       CONFIG, ADMIN PASSWORD CONSTANT & STATE
        ===================================================================== */
+    const ADMIN_ACCESS_PASSWORD = '#PetalChain_Arc_25';
+
     const STORAGE_KEYS = {
       SB_URL: 'arcknowledge_sksa_2027_sb_url',
       SB_ANON: 'arcknowledge_sksa_2027_sb_anon',
-      ADMIN_SESSION: 'arcknowledge_sksa_2027_admin_session'
-    };
-
-    const BANK_DETAILS = {
-      bankName: 'Standard Bank',
-      branchCode: '7654',
-      accountHolder: 'Arcknowledge',
-      accountNumber: '10292562436',
-      accountType: 'CURRENT',
-      swiftCode: 'SBZAZAJJ'
+      ADMIN_UNLOCKED: 'arcknowledge_sksa_2027_admin_unlocked'
     };
 
     const PREVIEW_CATEGORIES = [
@@ -602,13 +624,47 @@
       { name: 'Properties & Housing', count: 12 }
     ];
 
+    const SAMPLE_PROOF_SVG =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' rx='18' fill='%23F8FAFC' stroke='%230A0A0A' stroke-width='2'/%3E%3Crect x='24' y='24' width='592' height='54' rx='10' fill='%23B6FF00'/%3E%3Ctext x='42' y='58' font-family='sans-serif' font-size='20' font-weight='800' fill='%230A0A0A'%3ESTANDARD BANK EFT PROOF OF PAYMENT%3C/text%3E%3Ctext x='42' y='125' font-family='sans-serif' font-size='16' fill='%233F3F46'%3EAccount Holder: Arcknowledge (CURRENT)%3C/text%3E%3Ctext x='42' y='160' font-family='sans-serif' font-size='16' fill='%233F3F46'%3EAccount No: 10292562436 | Branch: 7654%3C/text%3E%3Ctext x='42' y='195' font-family='sans-serif' font-size='18' font-weight='800' fill='%230A0A0A'%3EAmount Paid: R 30.00 (Once-Off Fee)%3C/text%3E%3Ctext x='42' y='235' font-family='sans-serif' font-size='15' fill='%2352525B'%3EStatus: Submitted for Admin Verification%3C/text%3E%3C/svg%3E";
+
     const state = {
       sb: null,
       session: null,
       profile: null,
       deferredPrompt: null,
-      adminToken: null,
-      adminExpiresAt: null
+      adminUnlocked: sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1',
+      adminUsers: [
+        {
+          id: 'u1',
+          full_name: 'Thabo Mokoena',
+          email: 'thabo@example.co.za',
+          phone: '082 555 0101',
+          status: 'verified',
+          reference_code: 'AK27-THB01',
+          proof_path: 'u1/1733850000_pop_thabo.png',
+          created_at: '2026-11-12'
+        },
+        {
+          id: 'u2',
+          full_name: 'Lerato Nkosi',
+          email: 'lerato@example.co.za',
+          phone: '073 555 0144',
+          status: 'pending',
+          reference_code: 'AK27-LRT02',
+          proof_path: 'u2/1733850100_pop_lerato.jpg',
+          created_at: '2026-12-09'
+        },
+        {
+          id: 'u3',
+          full_name: 'Sipho Dlamini',
+          email: 'sipho@example.co.za',
+          phone: '061 555 0199',
+          status: 'unpaid',
+          reference_code: 'AK27-SPH03',
+          proof_path: '',
+          created_at: '2026-12-10'
+        }
+      ]
     };
 
     function escapeHtml(str = '') {
@@ -624,6 +680,19 @@
       return String(str).trim().replace(/[<>]/g, '');
     }
 
+    function isSafeUrl(url = '') {
+      try {
+        const parsed = new URL(String(url).trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'blob:' || parsed.protocol === 'data:';
+      } catch {
+        return false;
+      }
+    }
+
+    function formatRand(amount = 0) {
+      return 'R ' + (Number(amount) || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function showToast(message) {
       const region = document.getElementById('toastRegion');
       const el = document.createElement('div');
@@ -636,27 +705,6 @@
         el.style.transition = 'opacity 200ms ease';
         setTimeout(() => el.remove(), 220);
       }, 3000);
-    }
-
-    async function copyToClipboard(text) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        showToast('Copied!');
-      } catch {
-        showToast('Copy failed.');
-      }
     }
 
     function getSavedConfig() {
@@ -679,7 +727,7 @@
     }
 
     /* =====================================================================
-       MODAL & AUTH / LEGAL / ONBOARDING VIEWS
+       MODAL & PASSWORD-ONLY ADMIN LOGIN (PRIVACY POLICY MODAL)
        ===================================================================== */
     const modalEl = document.getElementById('appModal');
     const modalTitleEl = document.getElementById('modalTitle');
@@ -701,112 +749,34 @@
     modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
     modalEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal(); } });
 
-    function openAuthModal(mode = 'signin') {
-      if (!state.sb) {
-        showToast('Connect Supabase URL & anon key first.');
-        return;
-      }
-      if (mode === 'signup') {
-        openModal('Create Student Account', `
-          <form id="signupForm" class="form-grid" novalidate>
-            <div class="field"><label for="suName">Full Name</label><input id="suName" type="text" required /></div>
-            <div class="field"><label for="suEmail">Email Address</label><input id="suEmail" type="email" required /></div>
-            <div class="field"><label for="suPhone">Cellphone Number</label><input id="suPhone" type="tel" required /></div>
-            <div class="field"><label for="suPass">Password (min 8 chars)</label><input id="suPass" type="password" minlength="8" required /></div>
-            <div class="field"><label for="suConfirm">Confirm Password</label><input id="suConfirm" type="password" minlength="8" required /></div>
-            <button type="submit" class="btn btn-lime">Sign Up</button>
-          </form>
-        `);
-        document.getElementById('signupForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const fullName = sanitizeInput(document.getElementById('suName').value);
-          const email = sanitizeInput(document.getElementById('suEmail').value);
-          const phone = sanitizeInput(document.getElementById('suPhone').value);
-          const pass = document.getElementById('suPass').value;
-          const conf = document.getElementById('suConfirm').value;
-          if (!fullName || !email || !phone) return showToast('Complete all fields.');
-          if (pass.length < 8 || pass !== conf) return showToast('Check password length and match.');
-          const { data, error } = await state.sb.auth.signUp({
-            email, password: pass, options: { data: { full_name: fullName, phone } }
-          });
-          if (error) return showToast(error.message);
-          if (data.user) {
-            await state.sb.from('profiles').upsert({
-              id: data.user.id, full_name: fullName, email, phone, status: 'unpaid'
-            }, { onConflict: 'id' });
-          }
-          closeModal();
-          await refreshSession();
-        });
-        return;
-      }
-
-      if (mode === 'forgot') {
-        openModal('Reset Password', `
-          <form id="forgotForm" class="form-grid" novalidate>
-            <div class="field"><label for="fpEmail">Email Address</label><input id="fpEmail" type="email" required /></div>
-            <button type="submit" class="btn btn-lime">Send Reset Link</button>
-          </form>
-        `);
-        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const { error } = await state.sb.auth.resetPasswordForEmail(sanitizeInput(document.getElementById('fpEmail').value));
-          if (error) return showToast(error.message);
-          showToast('Reset link sent.');
-          closeModal();
-        });
-        return;
-      }
-
-      openModal('Sign In', `
-        <form id="signinForm" class="form-grid" novalidate>
-          <div class="field"><label for="siEmail">Email Address</label><input id="siEmail" type="email" required /></div>
-          <div class="field"><label for="siPass">Password</label><input id="siPass" type="password" required /></div>
-          <button type="submit" class="btn btn-lime">Sign In</button>
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-sm" onclick="openAuthModal('forgot')">Forgot Password?</button>
-            <button type="button" class="btn btn-sm" onclick="openAuthModal('signup')">Sign Up</button>
-          </div>
-        </form>
-      `);
-      document.getElementById('signinForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const { error } = await state.sb.auth.signInWithPassword({
-          email: sanitizeInput(document.getElementById('siEmail').value),
-          password: document.getElementById('siPass').value
-        });
-        if (error) return showToast(error.message);
-        closeModal();
-        await refreshSession();
-      });
-    }
-
     function openLegalModal(type) {
       if (type === 'privacy') {
-        openModal('Privacy Policy — POPIA & Admin Login', `
+        openModal('Privacy Policy — POPIA & Admin Access', `
           <p><strong>POPIA Compliance:</strong> Processed under South Africa's Protection of Personal Information Act for account creation, R30 EFT verification, and student kit access.</p>
-          <p><strong>Data &amp; Security:</strong> Name, email, phone, and proof of payment (<code>proofs/{user_id}/...</code>) are stored in Supabase with Row Level Security (RLS).</p>
+          <p><strong>Data &amp; Storage:</strong> Name, email, phone, and proof of payment (<code>proofs/{user_id}/...</code>) are stored in Supabase with Row Level Security (RLS).</p>
           <hr style="border:0;border-top:1.5px solid var(--border-subtle);margin:16px 0" />
           <h3 style="margin:0 0 8px;font-size:1rem;font-weight:800">Admin Login</h3>
-          <form id="adminLoginForm" class="form-grid" novalidate>
-            <div class="field"><label for="admPin">Admin PIN</label><input id="admPin" type="password" inputmode="numeric" required autocomplete="off" /></div>
-            <div class="field"><label for="admPass">Admin Password</label><input id="admPass" type="password" required autocomplete="off" /></div>
-            <button type="submit" class="btn btn-dark btn-sm">Sign In as Admin</button>
+          <form id="adminPasswordLoginForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="admPasswordInput">Admin Password</label>
+              <input id="admPasswordInput" type="password" required autocomplete="off" placeholder="Enter admin password" />
+            </div>
+            <button type="submit" class="btn btn-dark btn-sm">Unlock Admin Dashboard</button>
           </form>
         `);
-        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+
+        document.getElementById('adminPasswordLoginForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          if (!state.sb) return showToast('Configure Supabase first.');
-          const { data, error } = await state.sb.rpc('admin_login', {
-            p_pin: document.getElementById('admPin').value,
-            p_password: document.getElementById('admPass').value
-          });
-          if (error) return showToast(error.message);
-          state.adminToken = data.session_token;
-          state.adminExpiresAt = data.expires_at;
-          closeModal();
-          renderAdminPanel();
-          showToast('Admin authenticated.');
+          const entered = document.getElementById('admPasswordInput').value;
+          if (entered === ADMIN_ACCESS_PASSWORD) {
+            state.adminUnlocked = true;
+            sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
+            closeModal();
+            renderAdminDashboard();
+            showToast('Admin dashboard unlocked.');
+          } else {
+            showToast('Incorrect admin password.');
+          }
         });
         return;
       }
@@ -823,110 +793,184 @@
       `);
     }
 
-    function renderAdminPanel() {
+    /* =====================================================================
+       ADMIN PROOF OF PAYMENT VIEWER (SIGNED URL + PREVIEW + DOWNLOAD)
+       ===================================================================== */
+    async function openProofOfPaymentModal(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+
+      if (!user.proof_path) {
+        openModal(`Proof of Payment — ${user.full_name}`, `
+          <p style="margin-top:0;color:var(--ink-secondary)">No proof of payment has been uploaded for <strong>${escapeHtml(user.full_name)}</strong> (${escapeHtml(user.email)}).</p>
+        `);
+        return;
+      }
+
+      let viewUrl = SAMPLE_PROOF_SVG;
+      let isPdf = user.proof_path.toLowerCase().endsWith('.pdf');
+      let sourceLabel = 'Preview Sample Proof';
+
+      if (state.sb) {
+        const { data, error } = await state.sb.storage.from('proofs').createSignedUrl(user.proof_path, 300);
+        if (!error && data?.signedUrl) {
+          viewUrl = data.signedUrl;
+          sourceLabel = 'Signed Supabase Storage URL (expires in 5 min)';
+        } else {
+          showToast(error ? error.message : 'Showing preview proof.');
+        }
+      }
+
+      const safeHref = isSafeUrl(viewUrl) ? viewUrl : '#';
+      const fileName = user.proof_path.split('/').pop() || 'proof-of-payment';
+
+      openModal(`Proof of Payment — ${user.full_name}`, `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div><strong>Student:</strong> ${escapeHtml(user.full_name)} (${escapeHtml(user.email)})</div>
+            <div style="font-size:0.84rem;color:var(--ink-muted)"><strong>Ref:</strong> ${escapeHtml(user.reference_code || 'N/A')} &bull; <strong>Path:</strong> <code>${escapeHtml(user.proof_path)}</code></div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px">${escapeHtml(sourceLabel)}</div>
+          </div>
+          <span class="badge badge-${escapeHtml(user.status)}">${escapeHtml(user.status)}</span>
+        </div>
+
+        <div class="proof-frame">
+          ${isPdf
+            ? `<iframe src="${escapeHtml(safeHref)}" title="Proof of payment PDF preview" style="width:100%;height:380px"></iframe>`
+            : `<img src="${escapeHtml(safeHref)}" alt="Uploaded proof of payment for ${escapeHtml(user.full_name)}" />`
+          }
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-sm" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">Open Full View</a>
+            <a class="btn btn-sm" href="${escapeHtml(safeHref)}" download="${escapeHtml(fileName)}">Download Proof</a>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-lime" onclick="setPreviewUserStatus('${escapeHtml(user.id)}', 'verified'); closeModal();">Verify User</button>
+            <button type="button" class="btn btn-sm" onclick="setPreviewUserStatus('${escapeHtml(user.id)}', 'rejected'); closeModal();">Reject</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderAdminDashboard() {
       const cfg = getSavedConfig();
+      const verifiedCount = state.adminUsers.filter((u) => u.status === 'verified').length;
+      const pendingCount = state.adminUsers.filter((u) => u.status === 'pending').length;
+      const suspendedCount = state.adminUsers.filter((u) => u.status === 'suspended').length;
+
       document.getElementById('appRoot').innerHTML = `
         <section class="card">
-          <h1 style="margin:0 0 12px;font-size:1.5rem">Admin Dashboard</h1>
-          <form id="admCfgForm" class="form-grid" style="max-width:560px">
-            <div class="field"><label for="admUrl">Supabase URL</label><input id="admUrl" type="url" value="${escapeHtml(cfg.url)}" required /></div>
-            <div class="field"><label for="admAnon">Supabase anon Key</label><input id="admAnon" type="text" value="${escapeHtml(cfg.anonKey)}" required /></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="submit" class="btn btn-lime btn-sm">Save Keys</button>
-              <button type="button" class="btn btn-sm" onclick="refreshSession()">Back to App</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+            <div>
+              <span class="badge badge-verified">ADMIN SESSION ACTIVE</span>
+              <h1 style="margin:8px 0 0;font-size:1.5rem">Admin Dashboard</h1>
             </div>
-          </form>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" onclick="renderLanding()">View Preview</button>
+              <button type="button" id="adminLockBtn" class="btn btn-sm btn-dark">Lock Admin</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div>Total Users</div><div class="stat-num">${state.adminUsers.length}</div></div>
+            <div class="stat-box"><div>Verified Users</div><div class="stat-num">${verifiedCount}</div></div>
+            <div class="stat-box"><div>Pending Users</div><div class="stat-num">${pendingCount}</div></div>
+            <div class="stat-box"><div>Suspended Users</div><div class="stat-num">${suspendedCount}</div></div>
+            <div class="stat-box" style="background:var(--lime-soft);border-color:var(--ink-primary)">
+              <div>Total Earnings (Verified &times; R30)</div>
+              <div class="stat-num">${escapeHtml(formatRand(verifiedCount * 30))}</div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-surface);margin-bottom:20px">
+            <h2 style="margin:0 0 10px;font-size:1rem">Supabase Configuration</h2>
+            <form id="admCfgForm" class="form-grid" style="max-width:560px">
+              <div class="field"><label for="admUrl">Supabase URL</label><input id="admUrl" type="url" value="${escapeHtml(cfg.url)}" placeholder="https://xxxx.supabase.co" /></div>
+              <div class="field"><label for="admAnon">Supabase anon Key</label><input id="admAnon" type="text" value="${escapeHtml(cfg.anonKey)}" placeholder="eyJhbGciOi..." /></div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button type="submit" class="btn btn-lime btn-sm">Save Config</button>
+                <span class="badge ${state.sb ? 'badge-verified' : ''}">${state.sb ? 'Connected' : 'Disconnected'}</span>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Status</th><th>Proof of Payment</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                ${state.adminUsers.map((u) => `
+                  <tr>
+                    <td><strong>${escapeHtml(u.full_name)}</strong></td>
+                    <td>${escapeHtml(u.email)}</td>
+                    <td><span class="badge badge-${escapeHtml(u.status)}">${escapeHtml(u.status)}</span></td>
+                    <td>
+                      ${u.proof_path
+                        ? `<button type="button" class="btn btn-sm" onclick="openProofOfPaymentModal('${escapeHtml(u.id)}')">View Proof</button>`
+                        : `<span style="color:var(--ink-muted)">No proof</span>`
+                      }
+                    </td>
+                    <td style="white-space:nowrap">
+                      <button type="button" class="btn btn-sm btn-lime" onclick="setPreviewUserStatus('${escapeHtml(u.id)}', 'verified')">Verify</button>
+                      <button type="button" class="btn btn-sm" onclick="setPreviewUserStatus('${escapeHtml(u.id)}', 'suspended')">Suspend</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </section>
       `;
-      document.getElementById('admCfgForm').addEventListener('submit', async (e) => {
+
+      document.getElementById('admCfgForm').addEventListener('submit', (e) => {
         e.preventDefault();
         localStorage.setItem(STORAGE_KEYS.SB_URL, sanitizeInput(document.getElementById('admUrl').value));
         localStorage.setItem(STORAGE_KEYS.SB_ANON, sanitizeInput(document.getElementById('admAnon').value));
         initSupabaseClient();
-        showToast('Supabase config saved.');
-        await refreshSession();
+        showToast('Supabase configuration saved.');
+        renderAdminDashboard();
+      });
+
+      document.getElementById('adminLockBtn').addEventListener('click', () => {
+        state.adminUnlocked = false;
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+        renderLanding();
+        showToast('Admin locked.');
       });
     }
 
-    function renderOnboarding() {
-      const uid = state.session?.user?.id || '';
-      const ref = uid ? `AK27-${uid.slice(0, 8).toUpperCase()}` : 'AK27-STUDENT';
-      const status = state.profile?.status || 'unpaid';
+    function setPreviewUserStatus(userId, nextStatus) {
+      state.adminUsers = state.adminUsers.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u));
+      renderAdminDashboard();
+      showToast(`Updated status to ${nextStatus}.`);
+    }
 
-      document.getElementById('appRoot').innerHTML = `
-        <section class="card" style="max-width:720px;margin:0 auto">
-          <span class="badge badge-${escapeHtml(status)}">Status: ${escapeHtml(status)}</span>
-          <h1 style="margin:10px 0 6px;font-size:1.6rem">Complete R30 Once-Off EFT Onboarding</h1>
-          <p style="margin:0 0 16px;color:var(--ink-secondary)">1. Save your login details &bull; 2. Pay R30 EFT &bull; 3. Upload proof of payment.</p>
-          <div class="card" style="background:var(--bg-surface);margin-bottom:18px">
-            ${[
-              ['Bank name', BANK_DETAILS.bankName],
-              ['Branch code', BANK_DETAILS.branchCode],
-              ['Account holder', BANK_DETAILS.accountHolder],
-              ['Account number', BANK_DETAILS.accountNumber],
-              ['Account type', BANK_DETAILS.accountType],
-              ['SWIFT code', BANK_DETAILS.swiftCode],
-              ['Payment reference', ref]
-            ].map(([k, v]) => `
-              <div class="bank-row">
-                <div><div style="font-size:0.76rem;color:var(--ink-muted);font-weight:700">${escapeHtml(k)}</div><strong>${escapeHtml(v)}</strong></div>
-                <button type="button" class="btn btn-sm" onclick="copyToClipboard('${escapeHtml(v)}')">Copy</button>
-              </div>
-            `).join('')}
-          </div>
-          <div class="field" style="margin-bottom:14px">
-            <label for="proofInput">Upload Proof of Payment (PDF, PNG, JPG, JPEG &bull; Max 10MB)</label>
-            <input id="proofInput" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" />
-            <div id="proofMsg" style="font-size:0.86rem;font-weight:700;margin-top:6px"></div>
-            <div class="progress-track"><div id="proofBar" class="progress-bar"></div></div>
-          </div>
-          <button type="button" id="donePayBtn" class="btn btn-lime" disabled>Done with payment</button>
-          ${status === 'pending' ? `<p style="margin-top:14px;font-weight:700">Thank you! Your account will be verified within 30 minutes to an hour.</p>` : ''}
-        </section>
-      `;
-
-      let uploadedPath = null;
-      const input = document.getElementById('proofInput');
-      const msg = document.getElementById('proofMsg');
-      const bar = document.getElementById('proofBar');
-      const doneBtn = document.getElementById('donePayBtn');
-
-      input.addEventListener('change', async () => {
-        uploadedPath = null;
-        doneBtn.disabled = true;
-        bar.style.width = '0%';
-        const f = input.files && input.files[0];
-        if (!f) return;
-        const ext = (f.name.split('.').pop() || '').toLowerCase();
-        if (!['pdf', 'png', 'jpg', 'jpeg'].includes(ext) || !['application/pdf', 'image/png', 'image/jpeg'].includes(f.type)) {
-          msg.textContent = 'Only PDF, PNG, JPG, JPEG are allowed.';
-          return;
-        }
-        if (f.size > 10 * 1024 * 1024) {
-          msg.textContent = 'File must be 10MB or smaller.';
-          return;
-        }
-        bar.style.width = '50%';
-        const path = `${uid}/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await state.sb.storage.from('proofs').upload(path, f, { contentType: f.type });
-        if (error) {
-          bar.style.width = '0%';
-          msg.textContent = error.message;
-          return;
-        }
-        await state.sb.from('payments').insert({ user_id: uid, reference_code: ref, amount_zar: 30.00, proof_path: path, status: 'pending' });
-        bar.style.width = '100%';
-        uploadedPath = path;
-        msg.textContent = `Uploaded: ${f.name}`;
-        doneBtn.disabled = false;
-      });
-
-      doneBtn.addEventListener('click', async () => {
-        if (!uploadedPath) return;
-        await state.sb.from('profiles').update({ status: 'pending' }).eq('id', uid);
-        state.profile.status = 'pending';
-        renderOnboarding();
-        showToast('Thank you! Your account will be verified within 30 minutes to an hour.');
+    function openAuthModal(mode = 'signin') {
+      if (!initSupabaseClient()) {
+        showToast('Open Privacy Policy -> Admin Login to set Supabase URL & anon key.');
+        return;
+      }
+      openModal(mode === 'signup' ? 'Create Account' : 'Sign In', `
+        <form id="authModalForm" class="form-grid" novalidate>
+          ${mode === 'signup' ? `<div class="field"><label for="auFullName">Full Name</label><input id="auFullName" type="text" required /></div>` : ''}
+          <div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" required /></div>
+          <div class="field"><label for="auPass">Password</label><input id="auPass" type="password" required /></div>
+          <button type="submit" class="btn btn-lime">${mode === 'signup' ? 'Sign Up' : 'Sign In'}</button>
+        </form>
+      `);
+      document.getElementById('authModalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = sanitizeInput(document.getElementById('auEmail').value);
+        const password = document.getElementById('auPass').value;
+        const res = mode === 'signup'
+          ? await state.sb.auth.signUp({ email, password })
+          : await state.sb.auth.signInWithPassword({ email, password });
+        if (res.error) return showToast(res.error.message);
+        closeModal();
+        showToast('Authenticated.');
       });
     }
 
@@ -972,74 +1016,9 @@
       `;
     }
 
-    async function refreshSession() {
-      const badge = document.getElementById('navStatusBadge');
-      const signInBtn = document.getElementById('navSignInBtn');
-      const signUpBtn = document.getElementById('navSignUpBtn');
-      const signOutBtn = document.getElementById('navSignOutBtn');
-      const bottomBtn = document.getElementById('bottomPrimaryBtn');
-
-      if (!initSupabaseClient()) {
-        renderLanding();
-        return;
-      }
-
-      const { data: { session } } = await state.sb.auth.getSession();
-      state.session = session || null;
-
-      signInBtn.hidden = Boolean(state.session);
-      signUpBtn.hidden = Boolean(state.session);
-      signOutBtn.hidden = !state.session;
-
-      if (!state.session) {
-        badge.hidden = true;
-        bottomBtn.textContent = 'Sign Up';
-        bottomBtn.onclick = () => openAuthModal('signup');
-        renderLanding();
-        return;
-      }
-
-      const { data: prof } = await state.sb.from('profiles').select('*').eq('id', state.session.user.id).single();
-      state.profile = prof || { status: 'unpaid' };
-      const st = state.profile.status || 'unpaid';
-
-      if (st === 'suspended') {
-        await state.sb.auth.signOut();
-        document.getElementById('appRoot').innerHTML = `
-          <section class="card" style="max-width:560px;margin:24px auto">
-            <span class="badge badge-suspended">SUSPENDED</span>
-            <h1 style="margin:10px 0">Your account is suspended, contact support</h1>
-            <button type="button" class="btn btn-lime" onclick="openAuthModal('signin')">Sign In</button>
-          </section>
-        `;
-        return;
-      }
-
-      badge.hidden = false;
-      badge.textContent = st;
-      badge.className = `badge badge-${st}`;
-      bottomBtn.textContent = st === 'verified' ? 'Verified' : 'Payment';
-
-      if (st === 'verified') {
-        document.getElementById('appRoot').innerHTML = `
-          <section class="hero">
-            <span class="hero-tag">VERIFIED ACCESS ACTIVE</span>
-            <h1>Welcome to Student Kit SA - 2027</h1>
-            <p>Your account is verified. Connect your Supabase categories/entries query to browse all unlocked items.</p>
-          </section>
-        `;
-      } else {
-        renderOnboarding();
-      }
-    }
-
     document.getElementById('navSignInBtn').addEventListener('click', () => openAuthModal('signin'));
     document.getElementById('navSignUpBtn').addEventListener('click', () => openAuthModal('signup'));
-    document.getElementById('navSignOutBtn').addEventListener('click', async () => {
-      if (state.sb) await state.sb.auth.signOut();
-      await refreshSession();
-      showToast('Signed out.');
-    });
+    document.getElementById('bottomPrimaryBtn').addEventListener('click', () => openAuthModal('signup'));
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1055,7 +1034,12 @@
       document.getElementById('installPwaBtn').hidden = true;
     });
 
-    refreshSession();
+    initSupabaseClient();
+    if (state.adminUnlocked) {
+      renderAdminDashboard();
+    } else {
+      renderLanding();
+    }
   </script>
 </body>
 </html>
