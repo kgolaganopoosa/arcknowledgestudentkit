@@ -1,0 +1,2527 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#007A3D" />
+  <meta name="description" content="Arcknowledge - Student Kit SA - 2027 exclusive South African student directory PWA." />
+  <title>Arcknowledge — Student Kit SA - 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       1. SPAR2U-INSPIRED DESIGN TOKENS (Fresh Green, Signal Red, Clean White)
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F3FAF6;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --ink-primary: #14231A;
+      --ink-secondary: #33473B;
+      --ink-muted: #4F6256;
+      --green: #00853F;
+      --green-bright: #00A651;
+      --green-dark: #006B34;
+      --green-deep: #005228;
+      --red: #D6001C;
+      --lime: var(--green);
+      --lime-hover: var(--green-dark);
+      --lime-soft: #DDF3E6;
+      --lime-glow: 0 0 0 4px rgba(0, 166, 81, 0.28), 0 14px 30px rgba(0, 82, 40, 0.12);
+      --border-subtle: #D9E7DE;
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+      --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --shadow-card: 0 6px 20px rgba(0, 82, 40, 0.07);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100dvh;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: var(--ink-primary); }
+
+    :focus-visible {
+      outline: 3px solid var(--green-dark);
+      box-shadow: var(--lime-glow);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       2. NAVBAR & BRAND LOCKUP
+       ===================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-glass);
+      border-top: 5px solid var(--green);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 0 var(--red);
+    }
+
+    .navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: transform var(--transition);
+      cursor: pointer;
+    }
+
+    .brand-lockup:hover { transform: translateY(-1px); }
+
+    .brand-main {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green-dark);
+    }
+
+    .brand-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--red);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-top: 2px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* =====================================================================
+       3. BUTTONS, BADGES, CARDS & CONTROLS
+       ===================================================================== */
+    [hidden] { display: none !important; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--green);
+      background: var(--bg-page);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .btn:hover:not(:disabled) { box-shadow: var(--lime-glow); transform: translateY(-2px); background: var(--lime-soft); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-lime { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+    .btn-lime:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); color: #FFFFFF; }
+
+    .btn-dark { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+    .btn-dark:hover:not(:disabled) { background: #B80018; border-color: #B80018; color: #FFFFFF; }
+
+    .btn-sm { min-height: 36px; padding: 6px 14px; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .badge-verified { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+    .badge-pending { background: #FFF4CC; border-color: #E6C200; color: #5C4900; }
+    .badge-unpaid { background: #EEF5F1; border-color: #B6CEC0; color: var(--ink-secondary); }
+    .badge-suspended, .badge-rejected { background: #FDE3E6; border-color: var(--red); color: #8A0013; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 20px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 60%, var(--green-bright) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 40px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 18px solid rgba(214, 0, 28, 0.85);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red);
+      color: #FFFFFF;
+      border-radius: var(--radius-pill);
+      padding: 5px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .hero p { margin: 0 0 22px; max-width: 62ch; color: #F0FFF6; font-size: 1rem; }
+
+    .hero .btn { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
+    .hero .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    .hero .btn-lime { background: #FFFFFF; border-color: #FFFFFF; color: var(--green-dark); }
+    .hero .btn-lime:hover:not(:disabled) { background: var(--lime-soft); color: var(--green-dark); }
+
+    .section-title { font-size: 1.35rem; font-weight: 800; margin: 28px 0 6px; letter-spacing: -0.02em; color: var(--green-dark); }
+    .section-sub { margin: 0 0 16px; color: var(--ink-muted); font-size: 0.92rem; }
+
+    .benefit-grid, .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .benefit-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1.5px solid var(--border-subtle);
+    }
+
+    .benefit-kicker { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: var(--red); }
+    .benefit-card h3 { margin: 6px 0; font-size: 1rem; font-weight: 700; }
+    .benefit-card p { margin: 0; font-size: 0.88rem; color: var(--ink-secondary); }
+
+    .step-card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .step-num { font-size: 1.9rem; font-weight: 800; color: var(--green-bright); line-height: 1; }
+    .step-card h3 { margin: 8px 0 4px; font-size: 0.98rem; font-weight: 700; }
+    .step-card p { margin: 0; font-size: 0.86rem; color: var(--ink-secondary); }
+
+    .locked-banner {
+      background: #FFF1F2;
+      border: 1.5px dashed var(--red);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0 18px;
+    }
+
+    .unlocked-banner {
+      background: var(--lime-soft);
+      border: 1.5px solid var(--green);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0 18px;
+    }
+
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+
+    .bento-card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .bento-card:hover { transform: translateY(-3px); border-color: var(--green-bright); box-shadow: var(--lime-glow); }
+
+    .locked-blur { filter: blur(3.5px); user-select: none; pointer-events: none; opacity: 0.7; }
+
+    .card {
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bank-box {
+      background: var(--bg-surface);
+      border: 2px solid var(--green);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .bank-item-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); letter-spacing: 0.04em; }
+    .bank-item-val { font-size: 1rem; font-weight: 800; color: var(--ink-primary); margin-top: 2px; }
+
+    .resource-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .resource-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .resource-item strong { display: block; font-size: 0.94rem; color: var(--green-dark); }
+    .resource-item span { font-size: 0.82rem; color: var(--ink-secondary); }
+
+    .form-grid { display: grid; gap: 14px; }
+
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.95rem;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green-bright); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+    .stat-box { background: var(--bg-surface); border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; }
+    .stat-num { font-size: 1.5rem; font-weight: 800; margin-top: 6px; color: var(--green-dark); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+    th { font-weight: 700; background: var(--bg-surface); color: var(--green-dark); }
+    .table-wrap { overflow-x: auto; }
+
+    .admin-toolbar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+    .admin-count { font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 12px; }
+
+    .proof-frame {
+      width: 100%;
+      min-height: 320px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      margin: 12px 0 16px;
+      overflow: hidden;
+    }
+
+    .proof-frame img, .proof-frame iframe { max-width: 100%; max-height: 420px; border-radius: 10px; border: 0; }
+
+    .toast-region {
+      position: fixed;
+      top: 84px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--green-deep);
+      color: #FFFFFF;
+      border-left: 6px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    dialog.modal {
+      width: min(760px, calc(100vw - 24px));
+      max-height: 88dvh;
+      border: 0;
+      border-top: 6px solid var(--green);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 40, 20, 0.3);
+    }
+
+    dialog.modal::backdrop { background: rgba(0, 40, 20, 0.55); backdrop-filter: blur(4px); }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1.5px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-page);
+      z-index: 2;
+    }
+
+    .modal-body { padding: 22px; overflow-y: auto; max-height: calc(88dvh - 76px); }
+
+    .footer {
+      background: var(--green-deep);
+      color: #FFFFFF;
+      border-top: 5px solid var(--red);
+      padding: 28px 20px;
+      margin-top: 48px;
+    }
+
+    .footer .brand-main { color: #FFFFFF; }
+    .footer .brand-sub { color: #FFC9CF; }
+    .footer .btn { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
+    .footer .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border-top: 3px solid var(--green);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; }
+      .bottom-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVIGATION BAR -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <a href="#top" id="brandHomeLink" class="brand-lockup" aria-label="Arcknowledge Student Kit SA - 2027 Home">
+        <span class="brand-main"><span class="brand-pill" aria-hidden="true">A</span>Arcknowledge</span>
+        <span class="brand-sub">Student Kit SA - 2027</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary navigation">
+        <button type="button" id="installPwaBtn" class="btn btn-sm btn-lime" hidden>Install PWA</button>
+        <span id="navStatusBadge" class="badge" hidden></span>
+        <button type="button" id="navDashboardBtn" class="btn btn-sm" hidden>My Portal</button>
+        <button type="button" id="navSignInBtn" class="btn btn-sm" hidden>Sign In</button>
+        <button type="button" id="navSignUpBtn" class="btn btn-sm btn-lime" hidden>Sign Up</button>
+        <button type="button" id="navSignOutBtn" class="btn btn-sm" hidden>Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="appRoot" class="container" tabindex="-1"></main>
+
+  <div class="bottom-bar" role="navigation" aria-label="Mobile quick actions">
+    <button type="button" class="btn btn-sm" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+    <button type="button" class="btn btn-sm btn-lime" id="bottomPrimaryBtn" hidden>Get Access</button>
+    <button type="button" class="btn btn-sm btn-lime" id="bottomPortalBtn" hidden>My Portal</button>
+  </div>
+
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div>
+        <div class="brand-lockup" style="padding:0">
+          <span class="brand-main"><span class="brand-pill" aria-hidden="true">A</span>Arcknowledge</span>
+          <span class="brand-sub">Student Kit SA - 2027</span>
+        </div>
+        <p style="margin:8px 0 0;font-size:0.85rem;color:#D5EEDD">
+          &copy; 2026 Arcknowledge. All rights reserved. Republic of South Africa.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('privacy')">Privacy Policy</button>
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('terms-use')">Terms of Use</button>
+        <button type="button" class="btn btn-sm" onclick="openLegalModal('terms-conditions')">Terms &amp; Conditions</button>
+        <button type="button" class="btn btn-sm" onclick="openArcModal()">Arc</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="appModal" class="modal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle" style="margin:0;font-size:1.15rem;font-weight:800;color:var(--green-dark)"></h2>
+      <button type="button" id="modalCloseBtn" class="btn btn-sm" aria-label="Close modal">&times; Close</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <script>
+    /* =====================================================================
+       1. SINGLE-FILE PWA MANIFEST & SERVICE WORKER REGISTRATION
+       ===================================================================== */
+    (function setupSingleFilePwa() {
+      const manifestObj = {
+        name: 'Arcknowledge - Student Kit SA - 2027',
+        short_name: 'Student Kit SA',
+        description: 'Exclusive South African student resource directory PWA for 2027.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#FFFFFF',
+        theme_color: '#007A3D',
+        icons: []
+      };
+
+      function drawIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        g.fillStyle = '#D6001C';
+        g.fillRect(0, 0, size, size);
+        g.strokeStyle = '#FFFFFF';
+        g.lineWidth = size * 0.085;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        g.beginPath();
+        g.moveTo(size * 0.29, size * 0.52);
+        g.lineTo(size * 0.44, size * 0.66);
+        g.lineTo(size * 0.72, size * 0.36);
+        g.stroke();
+        return c.toDataURL('image/png');
+      }
+      const iconSvg = "data:image/svg+xml," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='#D6001C'/>" +
+        "<polyline points='56,100 84,127 138,69' fill='none' stroke='#FFFFFF' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+      );
+      manifestObj.icons = [
+        { src: drawIcon(192), sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: drawIcon(512), sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: drawIcon(192), sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: drawIcon(512), sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ];
+      [['icon', iconSvg, 'image/svg+xml'], ['apple-touch-icon', drawIcon(180), 'image/png']].forEach(([rel, href, type]) => {
+        const l = document.createElement('link');
+        l.rel = rel; l.href = href; l.type = type;
+        document.head.appendChild(l);
+      });
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE = 'arcknowledge-sksa-2027-single-v10';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'])));
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request).then((r) => r || new Response(
+                '<!doctype html><html><body style="font-family:sans-serif;background:#fff;color:#14231a;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px"><div><span style="background:#D6001C;color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:12px">OFFLINE</span><h1 style="color:#006B34">Arcknowledge - Student Kit SA - 2027</h1><p>Reconnect to sync live student directory data.</p></div></body></html>',
+                { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+              )))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    /* =====================================================================
+       2. CONFIG, CONSTANTS & DIRECTORY DATA
+       ===================================================================== */
+    const ADMIN_ACCESS_PASSWORD = '#PetalChain_Arc_25';
+    const HAS_ACCOUNT_KEY = 'ak_has_account';
+
+    const STORAGE_KEYS = {
+      SB_URL: 'arcknowledge_sksa_2027_sb_url',
+      SB_ANON: 'arcknowledge_sksa_2027_sb_anon',
+      ADMIN_UNLOCKED: 'arcknowledge_sksa_2027_admin_unlocked',
+      LOCAL_USERS: 'arcknowledge_sksa_2027_local_users',
+      LOCAL_SESSION: 'arcknowledge_sksa_2027_local_session'
+    };
+
+    const SUPABASE_SETUP_SQL = `-- Run this in your Supabase SQL Editor to enable full profiles, RLS, storage & admin RPCs:
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  status text not null default 'unpaid' check (status in ('unpaid','pending','verified','suspended','rejected')),
+  reference_code text not null default '',
+  proof_path text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+create policy "Users can view own profile" on public.profiles
+  for select using (auth.uid() = id);
+
+create policy "Users can insert own profile" on public.profiles
+  for insert with check (auth.uid() = id);
+
+create policy "Users can update own profile" on public.profiles
+  for update using (auth.uid() = id);
+
+-- Trigger to auto-create profile on signup
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer as $$
+begin
+  insert into public.profiles (id, full_name, email, phone, status, reference_code)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
+    new.email,
+    coalesce(new.raw_user_meta_data->>'phone', ''),
+    'unpaid',
+    'AK27-' || upper(substr(replace(new.id::text, '-', ''), 1, 6))
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- Private storage bucket for Proof of Payment
+insert into storage.buckets (id, name, public)
+values ('proofs', 'proofs', false)
+on conflict (id) do nothing;
+
+create policy "Users upload own proof" on storage.objects
+  for insert with check (bucket_id = 'proofs' and auth.uid()::text = (storage.foldername(name))[1]);
+
+create policy "Users read own proof" on storage.objects
+  for select using (bucket_id = 'proofs' and auth.uid()::text = (storage.foldername(name))[1]);`;
+
+    const PREVIEW_CATEGORIES = [
+      {
+        name: 'Universities',
+        count: 26,
+        links: [
+          { title: 'University of Cape Town (UCT)', desc: 'Applications, faculties & student portal', url: 'https://www.uct.ac.za' },
+          { title: 'University of the Witwatersrand (Wits)', desc: 'Undergraduate admissions & residences', url: 'https://www.wits.ac.za' },
+          { title: 'University of Pretoria (UP)', desc: 'Tuks admissions, bursaries & UP Portal', url: 'https://www.up.ac.za' },
+          { title: 'Stellenbosch University (SU)', desc: 'Maties admissions & student services', url: 'https://www.sun.ac.za' },
+          { title: 'University of Johannesburg (UJ)', desc: 'UJ online application & student hub', url: 'https://www.uj.ac.za' },
+          { title: 'UNISA (University of South Africa)', desc: 'Open distance e-learning & myUnisa', url: 'https://www.unisa.ac.za' }
+        ]
+      },
+      {
+        name: 'TVET Colleges',
+        count: 50,
+        links: [
+          { title: 'DHET TVET College Portal', desc: 'Official national directory of 50 public TVET colleges', url: 'https://www.dhet.gov.za' },
+          { title: 'Tshwane North TVET College', desc: 'Engineering, Business & Utility Studies', url: 'https://www.tnc.edu.za' },
+          { title: 'College of Cape Town', desc: 'Western Cape public TVET campuses', url: 'https://www.cct.edu.za' },
+          { title: 'Ekurhuleni East TVET College', desc: 'NATED & NC(V) programmes in Gauteng', url: 'https://www.eec.edu.za' }
+        ]
+      },
+      {
+        name: 'Private Colleges',
+        count: 63,
+        links: [
+          { title: 'IIE Varsity College', desc: 'Degrees, diplomas & higher certificates', url: 'https://www.varsitycollege.co.za' },
+          { title: 'Eduvos', desc: 'IT, Commerce, Law & Humanities campuses', url: 'https://www.eduvos.com' },
+          { title: 'Boston City Campus', desc: 'Accredited degrees, diplomas & short courses', url: 'https://www.boston.ac.za' },
+          { title: 'MANCOSA', desc: 'Distance higher education & business programmes', url: 'https://www.mancosa.co.za' }
+        ]
+      },
+      {
+        name: 'Bursaries',
+        count: 15,
+        links: [
+          { title: 'NSFAS (National Student Financial Aid Scheme)', desc: 'Government funding for universities & TVETs', url: 'https://www.nsfas.org.za' },
+          { title: 'Funza Lushaka Bursary', desc: 'Teaching bursary programme via DBE', url: 'https://www.funzalushaka.doe.gov.za' },
+          { title: 'ZA Bursaries Portal', desc: 'Updated list of corporate & SETA bursaries', url: 'https://www.zabursaries.co.za' },
+          { title: 'ISFAP (Ikusasa Student Financial Aid)', desc: 'Missing-middle student funding support', url: 'https://www.isfap.org.za' }
+        ]
+      },
+      {
+        name: 'Textbook Stores',
+        count: 12,
+        links: [
+          { title: 'Van Schaik Bookstore', desc: 'Academic textbooks & campus branches nationwide', url: 'https://www.vanschaik.com' },
+          { title: 'Takealot Books', desc: 'New prescribed textbooks with fast delivery', url: 'https://www.takealot.com/books' },
+          { title: 'Wize Books', desc: 'NSFAS-accredited textbook supplier', url: 'https://www.wizebooks.co.za' },
+          { title: 'Snapplify', desc: 'Digital e-textbooks & academic study tools', url: 'https://www.snapplify.com' }
+        ]
+      },
+      {
+        name: 'Laptop & Gadget Stores',
+        count: 12,
+        links: [
+          { title: 'Evetech', desc: 'Student laptops, PCs & tech specials', url: 'https://www.evetech.co.za' },
+          { title: 'Incredible Connection', desc: 'Student laptop deals & campus essentials', url: 'https://www.incredible.co.za' },
+          { title: 'iStore South Africa (Education)', desc: 'MacBook & iPad student discounts', url: 'https://www.istore.co.za' },
+          { title: 'Wootware', desc: 'Components, laptops & peripherals', url: 'https://www.wootware.co.za' }
+        ]
+      },
+      {
+        name: 'Student Accommodation',
+        count: 14,
+        links: [
+          { title: 'Respublica Student Living', desc: 'NSFAS-accredited purpose-built residences', url: 'https://www.respublica.co.za' },
+          { title: 'South Point Student Accommodation', desc: 'Urban student residences across SA', url: 'https://www.staysouthpoint.co.za' },
+          { title: 'DigsConnect', desc: 'Verified off-campus student digs & rooms', url: 'https://www.digsconnect.com' },
+          { title: 'CampusKey', desc: 'All-inclusive student living communities', url: 'https://www.campuskey.co.za' }
+        ]
+      },
+      {
+        name: 'Grocery Stores',
+        count: 12,
+        links: [
+          { title: 'SPAR2U', desc: 'On-demand grocery delivery from your local SPAR', url: 'https://www.spar.co.za' },
+          { title: 'Checkers Sixty60', desc: '60-minute grocery & daily essentials delivery', url: 'https://www.checkers.co.za' },
+          { title: 'Pick n Pay asap!', desc: 'Smart Shopper specials & student groceries', url: 'https://www.pnp.co.za' },
+          { title: 'Shoprite', desc: 'Everyday low prices & R5 deals', url: 'https://www.shoprite.co.za' }
+        ]
+      },
+      {
+        name: 'Timetable Apps',
+        count: 10,
+        links: [
+          { title: 'Google Calendar', desc: 'Sync lecture schedules, exams & reminders', url: 'https://calendar.google.com' },
+          { title: 'MyStudyLife', desc: 'Cross-platform class & exam planner', url: 'https://www.mystudylife.com' },
+          { title: 'Notion Student Planner', desc: 'Free Plus plan for verified .ac.za emails', url: 'https://www.notion.so/students' }
+        ]
+      },
+      {
+        name: 'Productivity Apps',
+        count: 12,
+        links: [
+          { title: 'Microsoft 365 Education', desc: 'Free Word, Excel, PowerPoint & OneDrive for students', url: 'https://www.microsoft.com/en-za/education/products/office' },
+          { title: 'Canva for Education', desc: 'Presentations, posters & group project design', url: 'https://www.canva.com' },
+          { title: 'Trello', desc: 'Kanban boards for group assignments', url: 'https://trello.com' }
+        ]
+      },
+      {
+        name: 'Banking & Investing',
+        count: 12,
+        links: [
+          { title: 'Standard Bank Student Achiever', desc: 'Low-fee student account & youth banking', url: 'https://www.standardbank.co.za' },
+          { title: 'Capitec Global One', desc: 'Simple banking, savings & EasyEquities widget', url: 'https://www.capitecbank.co.za' },
+          { title: 'FNB Next / Student Account', desc: 'eBucks rewards & zero monthly account fee', url: 'https://www.fnb.co.za' },
+          { title: 'EasyEquities', desc: 'Start investing in JSE & US shares from R10', url: 'https://www.easyequities.co.za' }
+        ]
+      },
+      {
+        name: 'Hospitals, Clinics & Pharmacies',
+        count: 12,
+        links: [
+          { title: 'Clicks Pharmacy & Clinics', desc: 'Primary healthcare clinics & student essentials', url: 'https://www.clicks.co.za' },
+          { title: 'Dis-Chem Pharmacies', desc: 'Wellness clinics, prescriptions & personal care', url: 'https://www.dischem.co.za' },
+          { title: 'Netcare 911 & Hospitals', desc: '24/7 emergency medical services (082 911)', url: 'https://www.netcare.co.za' },
+          { title: 'SADAG (SA Depression & Anxiety Group)', desc: 'Free 24/7 student mental health helpline', url: 'https://www.sadag.org' }
+        ]
+      },
+      {
+        name: 'Gym Companies',
+        count: 10,
+        links: [
+          { title: 'Virgin Active Youth / Student', desc: 'Discounted off-peak & full gym memberships', url: 'https://www.virginactive.co.za' },
+          { title: 'Planet Fitness Student', desc: 'Affordable monthly student fitness contracts', url: 'https://www.planetfitness.co.za' },
+          { title: 'Zone Fitness', desc: 'Budget-friendly fitness clubs across SA', url: 'https://www.zonefitness.co.za' }
+        ]
+      },
+      {
+        name: 'Search Engines',
+        count: 10,
+        links: [
+          { title: 'Google Scholar', desc: 'Peer-reviewed academic papers, theses & citations', url: 'https://scholar.google.com' },
+          { title: 'Semantic Scholar', desc: 'AI-powered scientific literature search', url: 'https://www.semanticscholar.org' },
+          { title: 'DuckDuckGo', desc: 'Privacy-focused web search', url: 'https://duckduckgo.com' }
+        ]
+      },
+      {
+        name: 'Libraries',
+        count: 12,
+        links: [
+          { title: 'National Library of South Africa (NLSA)', desc: 'Pretoria & Cape Town research collections', url: 'https://www.nlsa.ac.za' },
+          { title: 'SABINET African Journals', desc: 'Southern African scholarly research database', url: 'https://journals.co.za' },
+          { title: 'Open Library', desc: 'Millions of free borrowable digital books', url: 'https://openlibrary.org' }
+        ]
+      },
+      {
+        name: 'Expos, Webinars & Seminars',
+        count: 10,
+        links: [
+          { title: 'Career Indaba & Graduate Expos', desc: 'Meet top South African graduate recruiters', url: 'https://www.gradconnection.com/za' },
+          { title: 'Eventbrite South Africa', desc: 'Free tech, startup & academic seminars', url: 'https://www.eventbrite.com' }
+        ]
+      },
+      {
+        name: 'CIPC & BizPortal - Company Registration',
+        count: 10,
+        links: [
+          { title: 'CIPC eServices', desc: 'Register a Pty (Ltd) company & file annual returns', url: 'https://eservices.cipc.co.za' },
+          { title: 'BizPortal South Africa', desc: 'One-stop company, SARS, UIF & domain registration', url: 'https://www.bizportal.gov.za' },
+          { title: 'NYDA (National Youth Development Agency)', desc: 'Youth business grants & entrepreneurship training', url: 'https://www.nyda.gov.za' }
+        ]
+      },
+      {
+        name: 'AI Assistants',
+        count: 12,
+        links: [
+          { title: 'Google Gemini', desc: 'Study explanations, coding & research synthesis', url: 'https://gemini.google.com' },
+          { title: 'ChatGPT', desc: 'Drafting, brainstorming & concept tutoring', url: 'https://chatgpt.com' },
+          { title: 'Claude', desc: 'Long-document analysis & structured writing', url: 'https://claude.ai' },
+          { title: 'Perplexity AI', desc: 'Cited real-time research answers', url: 'https://www.perplexity.ai' }
+        ]
+      },
+      {
+        name: 'Social Media Platforms',
+        count: 12,
+        links: [
+          { title: 'LinkedIn', desc: 'Build your professional student network & CV profile', url: 'https://www.linkedin.com' },
+          { title: 'WhatsApp Web', desc: 'Class group chats & study coordination', url: 'https://web.whatsapp.com' },
+          { title: 'TikTok & Instagram', desc: 'Campus creators, bursary alerts & student life', url: 'https://www.instagram.com' }
+        ]
+      },
+      {
+        name: 'Video & Audio Conferencing Platforms',
+        count: 10,
+        links: [
+          { title: 'Microsoft Teams', desc: 'Online lectures & university tutorials', url: 'https://www.microsoft.com/microsoft-teams' },
+          { title: 'Zoom', desc: 'Webinars, study groups & remote interviews', url: 'https://zoom.us' },
+          { title: 'Google Meet', desc: 'Instant browser-based video calls', url: 'https://meet.google.com' }
+        ]
+      },
+      {
+        name: 'Music Streaming Platforms',
+        count: 10,
+        links: [
+          { title: 'Spotify Student', desc: '50% off Premium for eligible SA university students', url: 'https://www.spotify.com/za-en/student/' },
+          { title: 'Apple Music Student', desc: 'Discounted student subscription', url: 'https://music.apple.com' },
+          { title: 'YouTube Music', desc: 'Official tracks, study beats & live sets', url: 'https://music.youtube.com' }
+        ]
+      },
+      {
+        name: 'Movie Streaming Platforms',
+        count: 10,
+        links: [
+          { title: 'Showmax', desc: 'Local Mzansi shows, movies & live sport', url: 'https://www.showmax.com' },
+          { title: 'Netflix South Africa', desc: 'Series, films & documentaries', url: 'https://www.netflix.com/za' },
+          { title: 'Prime Video', desc: 'Movies & Amazon Originals', url: 'https://www.primevideo.com' }
+        ]
+      },
+      {
+        name: 'FM Radio Platforms',
+        count: 10,
+        links: [
+          { title: '5FM', desc: 'National youth hit music & campus culture', url: 'https://www.5fm.co.za' },
+          { title: 'Metro FM', desc: 'Urban adult contemporary & culture', url: 'https://www.metrofm.co.za' },
+          { title: 'YFM (99.2)', desc: 'Gauteng youth radio & fresh music', url: 'https://www.yworld.co.za' },
+          { title: 'Radio Garden', desc: 'Stream live South African & global FM stations', url: 'https://radio.garden' }
+        ]
+      },
+      {
+        name: 'Festivals & Freshers Turn-ups',
+        count: 10,
+        links: [
+          { title: 'Howler', desc: 'Official tickets for SA student festivals & concerts', url: 'https://www.howler.co.za' },
+          { title: 'Quicket', desc: 'Campus events, comedy nights & freshers gigs', url: 'https://www.quicket.co.za' },
+          { title: 'Computicket', desc: 'Major national concerts, theatre & sport', url: 'https://computicket.com' }
+        ]
+      },
+      {
+        name: 'Hotel Booking',
+        count: 10,
+        links: [
+          { title: 'Booking.com', desc: 'Accommodation & free cancellation stays', url: 'https://www.booking.com' },
+          { title: 'LekkeSlaap', desc: 'South African guesthouses, hostels & stays', url: 'https://www.lekkeslaap.co.za' },
+          { title: 'City Lodge Hotel Group', desc: 'Road Lodge & Town Lodge budget stays', url: 'https://clhg.com' }
+        ]
+      },
+      {
+        name: 'Resorts & National Parks',
+        count: 12,
+        links: [
+          { title: 'SANParks (South African National Parks)', desc: 'Kruger, Table Mountain & student day-visit rates', url: 'https://www.sanparks.org' },
+          { title: 'Sun International', desc: 'Sun City & resort day passes', url: 'https://www.suninternational.com' }
+        ]
+      },
+      {
+        name: 'Restaurants',
+        count: 12,
+        links: [
+          { title: 'Nando’s South Africa', desc: 'PERi-PERi meals & online ordering', url: 'https://www.nandos.co.za' },
+          { title: 'RocoMamas', desc: 'Smashburgers, wings & student combos', url: 'https://www.rocomamas.com' },
+          { title: 'KFC South Africa', desc: 'Streetwise budget meals & app deals', url: 'https://order.kfc.co.za' },
+          { title: 'Uber Eats SA', desc: 'Campus food delivery & promo codes', url: 'https://www.ubereats.com/za' }
+        ]
+      },
+      {
+        name: 'Barbershops & Hair Salons',
+        count: 10,
+        links: [
+          { title: 'Sorbet Salons', desc: 'Hair, grooming & beauty treatments', url: 'https://www.sorbet.co.za' },
+          { title: 'Fresha South Africa', desc: 'Book local barbers & hairstylists near campus', url: 'https://www.fresha.com' }
+        ]
+      },
+      {
+        name: 'Online Video Gaming Platforms',
+        count: 10,
+        links: [
+          { title: 'Steam', desc: 'PC gaming store, sales & community', url: 'https://store.steampowered.com' },
+          { title: 'Epic Games Store', desc: 'Weekly free PC games & Fortnite', url: 'https://store.epicgames.com' },
+          { title: 'PlayStation Store SA', desc: 'PS4/PS5 digital games & PS Plus', url: 'https://store.playstation.com/en-za' }
+        ]
+      },
+      {
+        name: 'Free CV Builders',
+        count: 10,
+        links: [
+          { title: 'Canva Free Resume Builder', desc: 'ATS-friendly modern graduate CV templates', url: 'https://www.canva.com/resumes/templates/' },
+          { title: 'Europass CV', desc: 'Structured free CV & cover letter builder', url: 'https://europa.eu/europass' },
+          { title: 'FlowCV', desc: 'Free clean single-page student CV builder', url: 'https://flowcv.com' }
+        ]
+      },
+      {
+        name: 'Job Portals & Career Pages',
+        count: 12,
+        links: [
+          { title: 'GradConnection South Africa', desc: 'Graduate programmes, internships & vac work', url: 'https://za.gradconnection.com' },
+          { title: 'PNet', desc: 'South Africa’s leading online job portal', url: 'https://www.pnet.co.za' },
+          { title: 'Careers24', desc: 'Entry-level, internship & part-time listings', url: 'https://www.careers24.com' },
+          { title: 'SAYouth.mobi', desc: 'Zero-rated youth work & learning opportunities', url: 'https://sayouth.mobi' }
+        ]
+      },
+      {
+        name: "K53 Learner's & Driver's License",
+        count: 10,
+        links: [
+          { title: 'NaTIS Online Booking Portal', desc: 'Book Learner’s & Driving Licence tests online', url: 'https://online.natis.gov.za' },
+          { title: 'K53 Learners Test Practice', desc: 'Free road signs, rules & vehicle controls tests', url: 'https://www.k53-test.co.za' }
+        ]
+      },
+      {
+        name: 'Car Dealerships',
+        count: 10,
+        links: [
+          { title: 'AutoTrader South Africa', desc: 'New & used cars, finance calculators & reviews', url: 'https://www.autotrader.co.za' },
+          { title: 'Cars.co.za', desc: 'Verified dealerships & graduate vehicle finance guides', url: 'https://www.cars.co.za' },
+          { title: 'WeBuyCars', desc: 'Nationwide pre-owned vehicle supermarkets', url: 'https://www.webuycars.co.za' }
+        ]
+      },
+      {
+        name: 'Properties & Housing',
+        count: 12,
+        links: [
+          { title: 'Property24', desc: 'Apartments, rooms to rent & first-home listings', url: 'https://www.property24.com' },
+          { title: 'Private Property', desc: 'Rentals & residential properties across SA', url: 'https://www.privateproperty.co.za' }
+        ]
+      }
+    ];
+
+    const SAMPLE_PROOF_SVG =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' rx='18' fill='%23F3FAF6' stroke='%2300853F' stroke-width='2'/%3E%3Crect x='24' y='24' width='592' height='54' rx='10' fill='%2300853F'/%3E%3Ctext x='42' y='58' font-family='sans-serif' font-size='20' font-weight='800' fill='%23FFFFFF'%3ESTANDARD BANK EFT PROOF OF PAYMENT%3C/text%3E%3Ctext x='42' y='125' font-family='sans-serif' font-size='16' fill='%2333473B'%3EAccount Holder: Arcknowledge (CURRENT)%3C/text%3E%3Ctext x='42' y='160' font-family='sans-serif' font-size='16' fill='%2333473B'%3EAccount No: 10292562436 | Branch: 7654%3C/text%3E%3Ctext x='42' y='195' font-family='sans-serif' font-size='18' font-weight='800' fill='%2314231A'%3EAmount Paid: R 30.00 (Once-Off Fee)%3C/text%3E%3Ctext x='42' y='235' font-family='sans-serif' font-size='15' fill='%23D6001C'%3EStatus: Submitted for Admin Verification%3C/text%3E%3C/svg%3E";
+
+    const SAMPLE_ADMIN_USERS = [
+      {
+        id: 'u1',
+        full_name: 'Thabo Mokoena',
+        email: 'thabo@example.co.za',
+        phone: '082 555 0101',
+        status: 'verified',
+        reference_code: 'AK27-THB01',
+        proof_path: 'u1/1733850000_pop_thabo.png',
+        created_at: '2026-11-12'
+      },
+      {
+        id: 'u2',
+        full_name: 'Lerato Nkosi',
+        email: 'lerato@example.co.za',
+        phone: '073 555 0144',
+        status: 'pending',
+        reference_code: 'AK27-LRT02',
+        proof_path: 'u2/1733850100_pop_lerato.jpg',
+        created_at: '2026-12-09'
+      },
+      {
+        id: 'u3',
+        full_name: 'Sipho Dlamini',
+        email: 'sipho@example.co.za',
+        phone: '061 555 0199',
+        status: 'unpaid',
+        reference_code: 'AK27-SPH03',
+        proof_path: '',
+        created_at: '2026-12-10'
+      }
+    ];
+
+    const state = {
+      sb: null,
+      session: null,
+      profile: null,
+      deferredPrompt: null,
+      adminSearch: '',
+      directorySearch: '',
+      adminUnlocked: sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1',
+      adminLiveMode: false,
+      adminLoading: false,
+      adminUsers: SAMPLE_ADMIN_USERS.map((u) => ({ ...u }))
+    };
+
+    /* =====================================================================
+       3. HELPERS, SANITIZATION & LOCAL FALLBACK STORAGE
+       ===================================================================== */
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function sanitizeInput(str = '') {
+      return String(str).trim().replace(/[<>]/g, '');
+    }
+
+    function isUuid(val = '') {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val).trim());
+    }
+
+    function isSafeUrl(url = '') {
+      try {
+        const parsed = new URL(String(url).trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'blob:' || parsed.protocol === 'data:';
+      } catch {
+        return false;
+      }
+    }
+
+    function formatRand(amount = 0) {
+      return 'R ' + (Number(amount) || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function generateRefCode(seed = '') {
+      const clean = String(seed).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const suffix = clean.length >= 6 ? clean.slice(0, 6) : Math.random().toString(36).slice(2, 8).toUpperCase();
+      return 'AK27-' + suffix;
+    }
+
+    function showToast(message) {
+      const region = document.getElementById('toastRegion');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.textContent = message;
+      region.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 200ms ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text, label = 'Copied') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied to clipboard.`);
+      } catch {
+        showToast('Unable to copy automatically.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* Local fallback registry when Supabase URL/Key is not yet configured */
+    function getLocalUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_USERS);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalUsers(list) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_USERS, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function getLocalSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_SESSION);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalSession(sessionObj) {
+      try {
+        if (sessionObj) localStorage.setItem(STORAGE_KEYS.LOCAL_SESSION, JSON.stringify(sessionObj));
+        else localStorage.removeItem(STORAGE_KEYS.LOCAL_SESSION);
+      } catch (_) {}
+    }
+
+    /* =====================================================================
+       4. SUPABASE CLIENT & USER PROFILE SYNC
+       ===================================================================== */
+    function getSavedConfig() {
+      return {
+        url: (localStorage.getItem(STORAGE_KEYS.SB_URL) || '').trim(),
+        anonKey: (localStorage.getItem(STORAGE_KEYS.SB_ANON) || '').trim()
+      };
+    }
+
+    function initSupabaseClient() {
+      const { url, anonKey } = getSavedConfig();
+      if (!url || !anonKey || !window.supabase) {
+        state.sb = null;
+        return false;
+      }
+      try {
+        state.sb = window.supabase.createClient(url, anonKey, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+        return true;
+      } catch (err) {
+        state.sb = null;
+        showToast(err && err.message ? err.message : 'Invalid Supabase configuration.');
+        return false;
+      }
+    }
+
+    async function ensureUserProfile(sessionUser, extraMeta = {}) {
+      if (!sessionUser) {
+        state.profile = null;
+        return null;
+      }
+
+      const meta = { ...(sessionUser.user_metadata || {}), ...extraMeta };
+      const fallbackProfile = {
+        id: sessionUser.id,
+        full_name: meta.full_name || sessionUser.email?.split('@')[0] || 'Student',
+        email: sessionUser.email || '',
+        phone: meta.phone || '',
+        status: meta.status || 'unpaid',
+        reference_code: meta.reference_code || generateRefCode(sessionUser.id),
+        proof_path: meta.proof_path || '',
+        proof_preview_data: meta.proof_preview_data || ''
+      };
+
+      /* Local demo/offline mode */
+      if (!state.sb || sessionUser.isLocal) {
+        const locals = getLocalUsers();
+        const existing = locals.find((u) => u.id === sessionUser.id || u.email.toLowerCase() === fallbackProfile.email.toLowerCase());
+        if (existing) {
+          state.profile = { ...existing };
+        } else {
+          locals.unshift(fallbackProfile);
+          saveLocalUsers(locals);
+          state.profile = { ...fallbackProfile };
+        }
+        return state.profile;
+      }
+
+      /* Live Supabase mode: query public.profiles, auto-insert if missing */
+      try {
+        const { data, error } = await state.sb
+          .from('profiles')
+          .select('id, full_name, email, phone, status, reference_code, proof_path')
+          .eq('id', sessionUser.id)
+          .maybeSingle();
+
+        if (!error && data) {
+          state.profile = {
+            ...fallbackProfile,
+            ...data,
+            full_name: data.full_name || fallbackProfile.full_name,
+            email: data.email || fallbackProfile.email,
+            phone: data.phone || fallbackProfile.phone,
+            reference_code: data.reference_code || fallbackProfile.reference_code
+          };
+          return state.profile;
+        }
+
+        /* Attempt to create profile row if table exists */
+        const insertPayload = {
+          id: sessionUser.id,
+          full_name: fallbackProfile.full_name,
+          email: fallbackProfile.email,
+          phone: fallbackProfile.phone,
+          status: 'unpaid',
+          reference_code: fallbackProfile.reference_code,
+          proof_path: ''
+        };
+        const ins = await state.sb.from('profiles').upsert(insertPayload).select().maybeSingle();
+        if (!ins.error && ins.data) {
+          state.profile = { ...fallbackProfile, ...ins.data };
+          return state.profile;
+        }
+      } catch (_) {}
+
+      /* Graceful fallback to auth user_metadata if profiles table isn't migrated yet */
+      state.profile = fallbackProfile;
+      return state.profile;
+    }
+
+    async function loadAdminUsersFromSupabase(notify = false) {
+      if (!state.sb) {
+        const locals = getLocalUsers();
+        state.adminLiveMode = false;
+        state.adminUsers = [...locals, ...SAMPLE_ADMIN_USERS.map((u) => ({ ...u }))];
+        return;
+      }
+      state.adminLoading = true;
+      try {
+        const { data, error } = await state.sb
+          .from('profiles')
+          .select('id, full_name, email, phone, status, reference_code, proof_path, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          state.adminLiveMode = false;
+          showToast(`Profiles query: ${error.message}`);
+          return;
+        }
+
+        state.adminLiveMode = true;
+        state.adminUsers = (data || []).map((row) => ({
+          id: row.id,
+          full_name: row.full_name || '',
+          email: row.email || '',
+          phone: row.phone || '',
+          status: row.status || 'unpaid',
+          reference_code: row.reference_code || '',
+          proof_path: row.proof_path || '',
+          created_at: row.created_at ? String(row.created_at).slice(0, 10) : ''
+        }));
+        if (notify) showToast(`Loaded ${state.adminUsers.length} profiles from Supabase.`);
+      } finally {
+        state.adminLoading = false;
+      }
+    }
+
+    /* =====================================================================
+       5. MODAL & PASSWORD-PROTECTED ADMIN LOGIN (FOOTER "ARC" MODAL)
+       ===================================================================== */
+    const modalEl = document.getElementById('appModal');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalBodyEl = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+    function openModal(title, html) {
+      modalTitleEl.textContent = title;
+      modalBodyEl.innerHTML = html;
+      if (!modalEl.open) modalEl.showModal();
+      modalCloseBtn.focus();
+    }
+
+    function closeModal() {
+      if (modalEl.open) modalEl.close();
+    }
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
+    modalEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal(); } });
+
+    function openArcModal() {
+      if (state.adminUnlocked) {
+        renderAdminDashboard();
+        return;
+      }
+      openModal('Arc', `
+        <form id="adminPasswordLoginForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="admPasswordInput">Password</label>
+            <input id="admPasswordInput" type="password" required autocomplete="off" placeholder="Enter admin password" />
+          </div>
+          <button type="submit" class="btn btn-dark btn-sm">Unlock</button>
+        </form>
+      `);
+      document.getElementById('admPasswordInput').focus();
+      document.getElementById('adminPasswordLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('admPasswordInput').value;
+        if (entered === ADMIN_ACCESS_PASSWORD) {
+          state.adminUnlocked = true;
+          sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
+          closeModal();
+          await loadAdminUsersFromSupabase(false);
+          renderAdminDashboard();
+          showToast('Admin dashboard unlocked.');
+        } else {
+          showToast('Incorrect password.');
+        }
+      });
+    }
+
+    function openSqlSchemaModal() {
+      openModal('Supabase SQL Schema Setup', `
+        <p style="margin-top:0;font-size:0.9rem;color:var(--ink-secondary)">
+          Copy and run this SQL script inside your <strong>Supabase Dashboard &rarr; SQL Editor</strong> to create the <code>profiles</code> table, auto-signup trigger, RLS policies, and private <code>proofs</code> storage bucket.
+        </p>
+        <div class="field">
+          <textarea id="sqlScriptBox" rows="13" readonly style="font-family:monospace;font-size:0.8rem;background:var(--bg-surface)">${escapeHtml(SUPABASE_SETUP_SQL)}</textarea>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-lime btn-sm" onclick="copyTextToClipboard(document.getElementById('sqlScriptBox').value, 'SQL Schema')">Copy SQL Script</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal()">Close</button>
+        </div>
+      `);
+    }
+
+    function openLegalModal(type) {
+      if (type === 'privacy') {
+        openModal('Privacy Policy — POPIA', `
+          <p><strong>POPIA Compliance:</strong> Processed under South Africa's Protection of Personal Information Act for account creation, R30 EFT verification, and student kit access.</p>
+          <p><strong>Data &amp; Storage:</strong> Name, email, phone, and proof of payment (<code>proofs/{user_id}/...</code>) are stored in Supabase with Row Level Security (RLS).</p>
+        `);
+        return;
+      }
+
+      if (type === 'terms-use') {
+        openModal('Terms of Use', `
+          <p>Personal student use only. Do not share accounts or scrape/redistribute directory links. Accounts may be suspended for misuse or fraud.</p>
+        `);
+        return;
+      }
+
+      openModal('Terms & Conditions', `
+        <p>Once-off fee of R30.00 via Standard Bank EFT; non-refundable after verification. Verification takes 30 minutes to 1 hour. Fraudulent proof of payment leads to rejection or suspension under South African law.</p>
+      `);
+    }
+
+    /* =====================================================================
+       6. ADMIN USER MANAGEMENT & PROOF VIEWER
+       ===================================================================== */
+    function openAdminEditUserModal(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+
+      openModal(`Edit Account — ${user.full_name}`, `
+        <form id="editUserAccountForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="euFullName">Full Name</label>
+            <input id="euFullName" type="text" value="${escapeHtml(user.full_name)}" required />
+          </div>
+          <div class="field">
+            <label for="euEmail">Email Address</label>
+            <input id="euEmail" type="email" value="${escapeHtml(user.email)}" required />
+          </div>
+          <div class="field">
+            <label for="euPhone">Phone Number</label>
+            <input id="euPhone" type="tel" value="${escapeHtml(user.phone)}" required />
+          </div>
+          <div class="field">
+            <label for="euPassword">New Password (leave blank to keep current)</label>
+            <input id="euPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new password (min 6 chars)" />
+          </div>
+          <div class="field">
+            <label for="euStatus">Account Status</label>
+            <select id="euStatus">
+              ${['unpaid', 'pending', 'verified', 'suspended', 'rejected'].map((st) => `
+                <option value="${st}" ${user.status === st ? 'selected' : ''}>${st}</option>
+              `).join('')}
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-lime">Save User Details</button>
+            <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('editUserAccountForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nextName = sanitizeInput(document.getElementById('euFullName').value);
+        const nextEmail = sanitizeInput(document.getElementById('euEmail').value);
+        const nextPhone = sanitizeInput(document.getElementById('euPhone').value);
+        const nextPassword = document.getElementById('euPassword').value;
+        const nextStatus = document.getElementById('euStatus').value;
+
+        if (!nextName || !nextEmail) {
+          showToast('Name and email are required.');
+          return;
+        }
+        if (nextPassword && nextPassword.length < 6) {
+          showToast('New password must be at least 6 characters.');
+          return;
+        }
+
+        if (state.sb && state.adminLiveMode && isUuid(user.id)) {
+          const { error } = await state.sb
+            .from('profiles')
+            .update({
+              full_name: nextName,
+              email: nextEmail,
+              phone: nextPhone,
+              status: nextStatus
+            })
+            .eq('id', user.id);
+
+          if (error) {
+            showToast(error.message);
+            return;
+          }
+          await loadAdminUsersFromSupabase(false);
+        } else {
+          state.adminUsers = state.adminUsers.map((item) =>
+            item.id === user.id
+              ? {
+                  ...item,
+                  full_name: nextName,
+                  email: nextEmail,
+                  phone: nextPhone,
+                  status: nextStatus,
+                  password_updated: Boolean(nextPassword)
+                }
+              : item
+          );
+          const locals = getLocalUsers().map((u) =>
+            u.id === user.id
+              ? { ...u, full_name: nextName, email: nextEmail, phone: nextPhone, status: nextStatus, ...(nextPassword ? { password: nextPassword } : {}) }
+              : u
+          );
+          saveLocalUsers(locals);
+          if (state.profile && state.profile.id === user.id) {
+            state.profile = { ...state.profile, full_name: nextName, email: nextEmail, phone: nextPhone, status: nextStatus };
+          }
+        }
+
+        closeModal();
+        renderAdminDashboard();
+        showToast('User details updated.');
+      });
+    }
+
+    async function openProofOfPaymentModal(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+
+      if (!user.proof_path && !user.proof_preview_data) {
+        openModal(`Proof of Payment — ${user.full_name}`, `
+          <p style="margin-top:0;color:var(--ink-secondary)">No proof of payment has been uploaded for <strong>${escapeHtml(user.full_name)}</strong> (${escapeHtml(user.email)}).</p>
+        `);
+        return;
+      }
+
+      let viewUrl = user.proof_preview_data || SAMPLE_PROOF_SVG;
+      const isPdf = (user.proof_path || '').toLowerCase().endsWith('.pdf') || viewUrl.startsWith('data:application/pdf');
+      let sourceLabel = user.proof_preview_data ? 'Local Uploaded Proof' : 'Preview Sample Proof';
+
+      if (state.sb && state.adminLiveMode && user.proof_path) {
+        const { data, error } = await state.sb.storage.from('proofs').createSignedUrl(user.proof_path, 300);
+        if (!error && data?.signedUrl) {
+          viewUrl = data.signedUrl;
+          sourceLabel = 'Signed Supabase Storage URL (expires in 5 min)';
+        }
+      }
+
+      const safeHref = isSafeUrl(viewUrl) ? viewUrl : '#';
+      const fileName = (user.proof_path || 'proof-of-payment').split('/').pop();
+
+      openModal(`Proof of Payment — ${user.full_name}`, `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div><strong>Student:</strong> ${escapeHtml(user.full_name)} (${escapeHtml(user.email)})</div>
+            <div style="font-size:0.84rem;color:var(--ink-muted)"><strong>Ref:</strong> ${escapeHtml(user.reference_code || 'N/A')} &bull; <strong>Path:</strong> <code>${escapeHtml(user.proof_path || 'local-upload')}</code></div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px">${escapeHtml(sourceLabel)}</div>
+          </div>
+          <span class="badge badge-${escapeHtml(user.status)}">${escapeHtml(user.status)}</span>
+        </div>
+
+        <div class="proof-frame">
+          ${isPdf
+            ? `<iframe src="${escapeHtml(safeHref)}" title="Proof of payment PDF preview" style="width:100%;height:380px"></iframe>`
+            : `<img src="${escapeHtml(safeHref)}" alt="Uploaded proof of payment for ${escapeHtml(user.full_name)}" />`
+          }
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-sm" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">Open Full View</a>
+            <a class="btn btn-sm" href="${escapeHtml(safeHref)}" download="${escapeHtml(fileName)}">Download Proof</a>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-lime" onclick="setPreviewUserStatus('${escapeHtml(user.id)}', 'verified'); closeModal();">Verify User</button>
+            <button type="button" class="btn btn-sm" onclick="setPreviewUserStatus('${escapeHtml(user.id)}', 'rejected'); closeModal();">Reject</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function adminFilteredUsers() {
+      const q = state.adminSearch.trim().toLowerCase();
+      if (!q) return state.adminUsers;
+      const digits = q.replace(/[\s\-+()]/g, '');
+      return state.adminUsers.filter((u) =>
+        u.full_name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (digits && (u.phone || '').replace(/[\s\-+()]/g, '').includes(digits))
+      );
+    }
+
+    function adminUserRowsHtml() {
+      const users = adminFilteredUsers();
+      if (!users.length) {
+        return `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px">No users match your search.</td></tr>`;
+      }
+      return users.map((u) => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(u.full_name)}</strong>
+            ${u.password_updated ? `<span class="badge" style="margin-left:6px">PW Updated</span>` : ''}
+          </td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>${escapeHtml(u.phone || '—')}</td>
+          <td><span class="badge badge-${escapeHtml(u.status)}">${escapeHtml(u.status)}</span></td>
+          <td>
+            ${(u.proof_path || u.proof_preview_data)
+              ? `<button type="button" class="btn btn-sm" onclick="openProofOfPaymentModal('${escapeHtml(u.id)}')">View Proof</button>`
+              : `<span style="color:var(--ink-muted)">No proof</span>`
+            }
+          </td>
+          <td style="white-space:nowrap">
+            <button type="button" class="btn btn-sm" onclick="openAdminEditUserModal('${escapeHtml(u.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-lime" onclick="setPreviewUserStatus('${escapeHtml(u.id)}', 'verified')">Verify</button>
+            <button type="button" class="btn btn-sm" onclick="toggleSuspendUser('${escapeHtml(u.id)}')">${u.status === 'suspended' ? 'Unsuspend' : 'Suspend'}</button>
+            <button type="button" class="btn btn-sm btn-dark" onclick="openDeleteUserModal('${escapeHtml(u.id)}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function refreshAdminUserList() {
+      const body = document.getElementById('adminUserRows');
+      if (!body) return;
+      body.innerHTML = adminUserRowsHtml();
+      const count = document.getElementById('adminResultCount');
+      if (count) count.textContent = `Showing ${adminFilteredUsers().length} of ${state.adminUsers.length} users`;
+    }
+
+    async function setPreviewUserStatus(userId, nextStatus) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+
+      if (state.sb && state.adminLiveMode && isUuid(user.id)) {
+        const { error } = await state.sb.from('profiles').update({ status: nextStatus }).eq('id', user.id);
+        if (error) {
+          showToast(error.message);
+          return;
+        }
+        await loadAdminUsersFromSupabase(false);
+      } else {
+        state.adminUsers = state.adminUsers.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u));
+        const locals = getLocalUsers().map((u) => (u.id === userId ? { ...u, status: nextStatus } : u));
+        saveLocalUsers(locals);
+      }
+
+      if (state.profile && state.profile.id === userId) {
+        state.profile = { ...state.profile, status: nextStatus };
+        updateAuthUI();
+      }
+      renderAdminDashboard();
+      showToast(`Updated status to ${nextStatus}.`);
+    }
+
+    async function toggleSuspendUser(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+      const suspending = user.status !== 'suspended';
+      const restore = user.status_before_suspend && user.status_before_suspend !== 'suspended'
+        ? user.status_before_suspend
+        : (user.proof_path ? 'pending' : 'unpaid');
+      const nextStatus = suspending ? 'suspended' : restore;
+      await setPreviewUserStatus(userId, nextStatus);
+    }
+
+    function openDeleteUserModal(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+      openModal('Delete Account', `
+        <p style="margin-top:0">Permanently delete <strong>${escapeHtml(user.full_name)}</strong> (${escapeHtml(user.email)})? This cannot be undone.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-dark" onclick="confirmDeleteUser('${escapeHtml(user.id)}')">Yes, Delete</button>
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    }
+
+    async function confirmDeleteUser(userId) {
+      const user = state.adminUsers.find((u) => u.id === userId);
+      if (!user) return;
+      if (state.sb && state.adminLiveMode && isUuid(user.id)) {
+        const { error } = await state.sb.from('profiles').delete().eq('id', user.id);
+        if (error) { showToast(error.message); return; }
+        await loadAdminUsersFromSupabase(false);
+      } else {
+        state.adminUsers = state.adminUsers.filter((u) => u.id !== userId);
+        saveLocalUsers(getLocalUsers().filter((u) => u.id !== userId));
+      }
+      closeModal();
+      renderAdminDashboard();
+      showToast(`${user.full_name} deleted.`);
+    }
+
+    function openAdminAddUserModal() {
+      openModal('Add User Account', `
+        <form id="addUserAccountForm" class="form-grid" novalidate>
+          <div class="field"><label for="auaFullName">Full Name</label><input id="auaFullName" type="text" required /></div>
+          <div class="field"><label for="auaEmail">Email Address</label><input id="auaEmail" type="email" required /></div>
+          <div class="field"><label for="auaPhone">Phone Number</label><input id="auaPhone" type="tel" required /></div>
+          <div class="field"><label for="auaPassword">Password (min 6 characters)</label><input id="auaPassword" type="password" minlength="6" autocomplete="new-password" required /></div>
+          <div class="field">
+            <label for="auaStatus">Account Status</label>
+            <select id="auaStatus">
+              ${['unpaid', 'pending', 'verified'].map((st) => `<option value="${st}">${st}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-lime">Add User</button>
+            <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('addUserAccountForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = sanitizeInput(document.getElementById('auaFullName').value);
+        const email = sanitizeInput(document.getElementById('auaEmail').value).toLowerCase();
+        const phone = sanitizeInput(document.getElementById('auaPhone').value);
+        const password = document.getElementById('auaPassword').value;
+        const status = document.getElementById('auaStatus').value;
+
+        if (!name || !email || !phone || !password) { showToast('All fields are required.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Enter a valid email address.'); return; }
+        if (password.length < 6) { showToast('Password must be at least 6 characters.'); return; }
+
+        const newUser = {
+          id: 'u' + Date.now(),
+          full_name: name,
+          email,
+          phone,
+          password,
+          status,
+          reference_code: generateRefCode(),
+          proof_path: '',
+          created_at: new Date().toISOString().slice(0, 10)
+        };
+
+        state.adminUsers = [newUser, ...state.adminUsers];
+        saveLocalUsers([newUser, ...getLocalUsers()]);
+
+        closeModal();
+        renderAdminDashboard();
+        showToast(`${name} added.`);
+      });
+    }
+
+    function renderAdminDashboard() {
+      const cfg = getSavedConfig();
+      const verifiedCount = state.adminUsers.filter((u) => u.status === 'verified').length;
+      const pendingCount = state.adminUsers.filter((u) => u.status === 'pending').length;
+      const suspendedCount = state.adminUsers.filter((u) => u.status === 'suspended').length;
+
+      document.getElementById('appRoot').innerHTML = `
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+            <div>
+              <span class="badge badge-verified">ADMIN SESSION ACTIVE</span>
+              <span class="badge" style="margin-left:6px">${state.adminLiveMode ? 'Live Supabase Profiles' : 'Local / Sample Mode'}</span>
+              <h1 style="margin:8px 0 0;font-size:1.5rem;color:var(--green-dark)">Admin Dashboard</h1>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" onclick="openSqlSchemaModal()">SQL Schema</button>
+              <button type="button" class="btn btn-sm" id="adminRefreshBtn">${state.adminLoading ? 'Syncing...' : 'Sync Profiles'}</button>
+              <button type="button" class="btn btn-sm" onclick="renderCurrentView(true)">Back to App</button>
+              <button type="button" id="adminLockBtn" class="btn btn-sm btn-dark">Lock Admin</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div>Total Users</div><div class="stat-num">${state.adminUsers.length}</div></div>
+            <div class="stat-box"><div>Verified Users</div><div class="stat-num">${verifiedCount}</div></div>
+            <div class="stat-box"><div>Pending Users</div><div class="stat-num">${pendingCount}</div></div>
+            <div class="stat-box"><div>Suspended Users</div><div class="stat-num">${suspendedCount}</div></div>
+            <div class="stat-box" style="background:var(--lime-soft);border-color:var(--green-bright)">
+              <div>Total Earnings (Verified &times; R30)</div>
+              <div class="stat-num">${escapeHtml(formatRand(verifiedCount * 30))}</div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-surface);margin-bottom:20px">
+            <h2 style="margin:0 0 10px;font-size:1rem">Supabase Configuration</h2>
+            <form id="admCfgForm" class="form-grid" style="max-width:560px">
+              <div class="field"><label for="admUrl">Supabase URL</label><input id="admUrl" type="url" value="${escapeHtml(cfg.url)}" placeholder="https://xxxx.supabase.co" /></div>
+              <div class="field"><label for="admAnon">Supabase anon Key</label><input id="admAnon" type="text" value="${escapeHtml(cfg.anonKey)}" placeholder="eyJhbGciOi..." /></div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button type="submit" class="btn btn-lime btn-sm">Save &amp; Connect</button>
+                <span class="badge ${state.sb ? 'badge-verified' : ''}">${state.sb ? 'Connected to Supabase' : 'Local Preview Mode'}</span>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="field" style="flex:1;min-width:220px">
+              <label for="adminSearchInput">Search users</label>
+              <input id="adminSearchInput" type="search" value="${escapeHtml(state.adminSearch)}" placeholder="Search by name, email or phone" autocomplete="off" />
+            </div>
+            <button type="button" id="adminAddUserBtn" class="btn btn-lime">+ Add User</button>
+          </div>
+          <div id="adminResultCount" class="admin-count">Showing ${adminFilteredUsers().length} of ${state.adminUsers.length} users</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Proof</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="adminUserRows">${adminUserRowsHtml()}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('admCfgForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        localStorage.setItem(STORAGE_KEYS.SB_URL, sanitizeInput(document.getElementById('admUrl').value));
+        localStorage.setItem(STORAGE_KEYS.SB_ANON, sanitizeInput(document.getElementById('admAnon').value));
+        initSupabaseClient();
+        await loadAdminUsersFromSupabase(false);
+        showToast(state.sb ? 'Connected to Supabase!' : 'Supabase configuration cleared.');
+        renderAdminDashboard();
+      });
+
+      document.getElementById('adminRefreshBtn').addEventListener('click', async () => {
+        if (!state.sb && !initSupabaseClient()) {
+          showToast('Configure Supabase URL and anon key first.');
+          return;
+        }
+        await loadAdminUsersFromSupabase(true);
+        renderAdminDashboard();
+      });
+
+      document.getElementById('adminSearchInput').addEventListener('input', (e) => {
+        state.adminSearch = e.target.value;
+        refreshAdminUserList();
+      });
+      document.getElementById('adminAddUserBtn').addEventListener('click', openAdminAddUserModal);
+
+      document.getElementById('adminLockBtn').addEventListener('click', () => {
+        state.adminUnlocked = false;
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+        renderCurrentView();
+        showToast('Admin locked.');
+      });
+    }
+
+    /* =====================================================================
+       7. USER SIGN UP & SIGN IN MODAL (SUPABASE + INSTANT LOCAL FALLBACK)
+       ===================================================================== */
+    function openAuthModal(mode = 'signin', prefillEmail = '') {
+      initSupabaseClient();
+      const usingSupabase = Boolean(state.sb);
+      const isSignUp = mode === 'signup';
+
+      openModal(isSignUp ? 'Create Student Account' : 'Sign In to Student Kit SA', `
+        <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="badge ${usingSupabase ? 'badge-verified' : 'badge-pending'}">
+            ${usingSupabase ? 'Supabase Auth Active' : 'Instant Preview Auth Mode'}
+          </span>
+          ${!usingSupabase ? `<span style="font-size:0.78rem;color:var(--ink-muted)">Configure Supabase in footer &ldquo;Arc&rdquo; anytime</span>` : ''}
+        </div>
+
+        <form id="authModalForm" class="form-grid" novalidate>
+          ${isSignUp ? `
+            <div class="field">
+              <label for="auFullName">Full Name</label>
+              <input id="auFullName" type="text" placeholder="e.g. Kgolagano Poo" required />
+            </div>
+            <div class="field">
+              <label for="auPhone">Phone Number (optional)</label>
+              <input id="auPhone" type="tel" placeholder="e.g. 082 000 0000" />
+            </div>
+          ` : ''}
+          <div class="field">
+            <label for="auEmail">Email Address</label>
+            <input id="auEmail" type="email" value="${escapeHtml(prefillEmail)}" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="auPass">Password</label>
+            <input id="auPass" type="password" placeholder="${isSignUp ? 'Create a password (min 6 characters)' : 'Enter your password'}" autocomplete="${isSignUp ? 'new-password' : 'current-password'}" required />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn btn-lime">
+            ${isSignUp ? 'Create Account & Continue' : 'Sign In'}
+          </button>
+          <div id="authHelperBox" style="font-size:0.84rem;color:var(--ink-muted)"></div>
+          <button type="button" id="authSwitchBtn" class="btn btn-sm">
+            ${isSignUp ? 'Already have an account? Sign In' : 'New student? Create an account'}
+          </button>
+        </form>
+      `);
+
+      const emailInput = document.getElementById('auEmail');
+      const passInput = document.getElementById('auPass');
+      const helperBox = document.getElementById('authHelperBox');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (prefillEmail && passInput) {
+        passInput.focus();
+      } else if (emailInput) {
+        emailInput.focus();
+      }
+
+      document.getElementById('authSwitchBtn').addEventListener('click', () => {
+        const currentEmail = emailInput ? emailInput.value.trim() : '';
+        closeModal();
+        openAuthModal(isSignUp ? 'signin' : 'signup', currentEmail);
+      });
+
+      document.getElementById('authModalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fullNameEl = document.getElementById('auFullName');
+        const phoneEl = document.getElementById('auPhone');
+        const fullName = fullNameEl ? sanitizeInput(fullNameEl.value) : '';
+        const phone = phoneEl ? sanitizeInput(phoneEl.value) : '';
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passInput.value;
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Please enter a valid email address.');
+          emailInput.focus();
+          return;
+        }
+        if (!password || password.length < 6) {
+          showToast('Password must be at least 6 characters.');
+          passInput.focus();
+          return;
+        }
+        if (isSignUp && !fullName) {
+          showToast('Please enter your full name.');
+          fullNameEl.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = isSignUp ? 'Creating account...' : 'Signing in...';
+
+        try {
+          /* ---- BRANCH A: LIVE SUPABASE AUTH ---- */
+          if (state.sb) {
+            const refCode = generateRefCode();
+            const metaData = {
+              full_name: fullName || email.split('@')[0],
+              phone,
+              reference_code: refCode
+            };
+
+            const res = isSignUp
+              ? await state.sb.auth.signUp({
+                  email,
+                  password,
+                  options: { data: metaData }
+                })
+              : await state.sb.auth.signInWithPassword({ email, password });
+
+            if (res.error) {
+              const msg = res.error.message || 'Authentication failed.';
+              showToast(msg);
+
+              if (!isSignUp && /invalid login credentials/i.test(msg)) {
+                helperBox.innerHTML = `
+                  No matching account found or password was incorrect.
+                  <button type="button" id="quickRegisterBtn" class="btn btn-sm" style="margin-top:8px">
+                    Register ${escapeHtml(email)} instead
+                  </button>
+                `;
+                document.getElementById('quickRegisterBtn')?.addEventListener('click', () => {
+                  closeModal();
+                  openAuthModal('signup', email);
+                });
+              } else if (isSignUp && /already registered/i.test(msg)) {
+                helperBox.innerHTML = `
+                  This email is already registered.
+                  <button type="button" id="quickSignInBtn" class="btn btn-sm" style="margin-top:8px">
+                    Sign In with ${escapeHtml(email)}
+                  </button>
+                `;
+                document.getElementById('quickSignInBtn')?.addEventListener('click', () => {
+                  closeModal();
+                  openAuthModal('signin', email);
+                });
+              }
+              return;
+            }
+
+            try { localStorage.setItem(HAS_ACCOUNT_KEY, '1'); } catch (_) {}
+            state.session = res.data?.session || null;
+
+            if (state.session?.user) {
+              await ensureUserProfile(state.session.user, metaData);
+              closeModal();
+              updateAuthUI();
+              renderCurrentView();
+              showToast(isSignUp ? 'Account created & signed in!' : 'Welcome back!');
+            } else if (isSignUp && res.data?.user) {
+              /* Email confirmation enabled on Supabase project */
+              helperBox.innerHTML = `
+                <div style="padding:12px;border-radius:12px;background:var(--lime-soft);color:var(--green-deep);font-weight:600">
+                  Account created! Please check <strong>${escapeHtml(email)}</strong> to confirm your email address, then click Sign In.
+                </div>
+              `;
+              showToast('Check your email to confirm your account.');
+            }
+            return;
+          }
+
+          /* ---- BRANCH B: INSTANT LOCAL PREVIEW AUTH (WHEN SUPABASE KEYS AREN'T SET) ---- */
+          const locals = getLocalUsers();
+          if (isSignUp) {
+            if (locals.some((u) => u.email.toLowerCase() === email)) {
+              showToast('An account with this email already exists. Signing you in...');
+              const existing = locals.find((u) => u.email.toLowerCase() === email);
+              const sessionObj = { user: { id: existing.id, email: existing.email, isLocal: true } };
+              state.session = sessionObj;
+              saveLocalSession(sessionObj);
+              await ensureUserProfile(sessionObj.user);
+              closeModal();
+              updateAuthUI();
+              renderCurrentView();
+              return;
+            }
+
+            const newUser = {
+              id: 'local-' + Date.now(),
+              full_name: fullName,
+              email,
+              phone,
+              password,
+              status: 'unpaid',
+              reference_code: generateRefCode(),
+              proof_path: '',
+              proof_preview_data: '',
+              created_at: new Date().toISOString().slice(0, 10)
+            };
+            saveLocalUsers([newUser, ...locals]);
+            const sessionObj = { user: { id: newUser.id, email: newUser.email, isLocal: true } };
+            state.session = sessionObj;
+            saveLocalSession(sessionObj);
+            state.profile = { ...newUser };
+            try { localStorage.setItem(HAS_ACCOUNT_KEY, '1'); } catch (_) {}
+
+            closeModal();
+            updateAuthUI();
+            renderCurrentView();
+            showToast('Account created & signed in!');
+          } else {
+            const match = locals.find((u) => u.email.toLowerCase() === email);
+            if (!match) {
+              showToast('Account not found. Click below to register.');
+              helperBox.innerHTML = `
+                No account found for <strong>${escapeHtml(email)}</strong>.
+                <button type="button" id="quickRegisterBtn" class="btn btn-sm" style="margin-top:8px">
+                  Register ${escapeHtml(email)} now
+                </button>
+              `;
+              document.getElementById('quickRegisterBtn')?.addEventListener('click', () => {
+                closeModal();
+                openAuthModal('signup', email);
+              });
+              return;
+            }
+            if (match.password && match.password !== password) {
+              showToast('Incorrect password.');
+              return;
+            }
+            const sessionObj = { user: { id: match.id, email: match.email, isLocal: true } };
+            state.session = sessionObj;
+            saveLocalSession(sessionObj);
+            state.profile = { ...match };
+            try { localStorage.setItem(HAS_ACCOUNT_KEY, '1'); } catch (_) {}
+
+            closeModal();
+            updateAuthUI();
+            renderCurrentView();
+            showToast('Signed in!');
+          }
+        } finally {
+          if (document.body.contains(submitBtn)) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isSignUp ? 'Create Account & Continue' : 'Sign In';
+          }
+        }
+      });
+    }
+
+    /* =====================================================================
+       8. STUDENT PORTAL (UNPAID EFT / PENDING / VERIFIED DIRECTORY)
+       ===================================================================== */
+    function openCategoryLinksModal(categoryIndex) {
+      const cat = PREVIEW_CATEGORIES[categoryIndex];
+      if (!cat) return;
+
+      const links = cat.links || [];
+      openModal(`${cat.name} (${cat.count} curated entries)`, `
+        <p style="margin-top:0;font-size:0.9rem;color:var(--ink-secondary)">
+          Verified 2027 South African student resources for <strong>${escapeHtml(cat.name)}</strong>.
+        </p>
+        <ul class="resource-list">
+          ${links.map((item) => `
+            <li class="resource-item">
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <span>${escapeHtml(item.desc)}</span>
+              </div>
+              <a class="btn btn-sm btn-lime" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
+            </li>
+          `).join('')}
+        </ul>
+      `);
+    }
+
+    async function handleProofUploadSubmit(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('popFileInput');
+      const submitBtn = document.getElementById('popUploadBtn');
+      const file = fileInput?.files?.[0];
+
+      if (!file) {
+        showToast('Please select a PDF, PNG, or JPG proof of payment file.');
+        return;
+      }
+      if (file.size > 6 * 1024 * 1024) {
+        showToast('File must be smaller than 6 MB.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading proof...';
+
+      try {
+        const userId = state.session?.user?.id || state.profile?.id || 'student';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${userId}/${Date.now()}_${safeName}`;
+
+        if (state.sb && !state.session?.user?.isLocal) {
+          const up = await state.sb.storage.from('proofs').upload(storagePath, file, { upsert: true });
+          if (up.error) {
+            showToast(`Storage upload: ${up.error.message}`);
+          }
+          await state.sb.from('profiles').upsert({
+            id: userId,
+            full_name: state.profile.full_name,
+            email: state.profile.email,
+            phone: state.profile.phone,
+            reference_code: state.profile.reference_code,
+            proof_path: storagePath,
+            status: 'pending'
+          });
+          await state.sb.auth.updateUser({
+            data: { proof_path: storagePath, status: 'pending' }
+          });
+          state.profile = { ...state.profile, proof_path: storagePath, status: 'pending' };
+        } else {
+          /* Local preview upload using FileReader data URL */
+          const dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve(SAMPLE_PROOF_SVG);
+            reader.readAsDataURL(file);
+          });
+
+          state.profile = {
+            ...state.profile,
+            proof_path: storagePath,
+            proof_preview_data: dataUrl,
+            status: 'pending'
+          };
+          const locals = getLocalUsers().map((u) =>
+            u.id === userId ? { ...u, proof_path: storagePath, proof_preview_data: dataUrl, status: 'pending' } : u
+          );
+          saveLocalUsers(locals);
+        }
+
+        updateAuthUI();
+        renderStudentPortal();
+        showToast('Proof of payment submitted! Verification takes 30–60 mins.');
+      } finally {
+        if (document.body.contains(submitBtn)) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Proof of Payment';
+        }
+      }
+    }
+
+    function renderStudentPortal() {
+      const p = state.profile || {
+        full_name: state.session?.user?.email?.split('@')[0] || 'Student',
+        email: state.session?.user?.email || '',
+        status: 'unpaid',
+        reference_code: generateRefCode()
+      };
+
+      const status = p.status || 'unpaid';
+      const q = state.directorySearch.trim().toLowerCase();
+      const filteredCats = PREVIEW_CATEGORIES.map((c, idx) => ({ ...c, idx })).filter((c) =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        (c.links || []).some((l) => l.title.toLowerCase().includes(q) || l.desc.toLowerCase().includes(q))
+      );
+
+      let statusSectionHtml = '';
+
+      if (status === 'verified') {
+        statusSectionHtml = `
+          <div class="unlocked-banner">
+            <div>
+              <span class="badge badge-verified">VERIFIED STUDENT &bull; FULL ACCESS</span>
+              <h2 style="margin:8px 0 2px;font-size:1.25rem;color:var(--green-deep)">Welcome, ${escapeHtml(p.full_name)}!</h2>
+              <div style="font-size:0.88rem;color:var(--ink-secondary)">All 34 South African student categories are unlocked for 2027.</div>
+            </div>
+            <div class="field" style="min-width:250px;flex:1;max-width:360px">
+              <input id="dirSearchInput" type="search" value="${escapeHtml(state.directorySearch)}" placeholder="Search universities, bursaries, NSFAS, apps..." />
+            </div>
+          </div>
+        `;
+      } else if (status === 'pending') {
+        statusSectionHtml = `
+          <section class="card" style="margin-bottom:24px;border-color:#E6C200">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <span class="badge badge-pending">VERIFICATION IN PROGRESS</span>
+                <h2 style="margin:8px 0 4px;font-size:1.3rem;color:var(--green-dark)">Proof of Payment Received</h2>
+                <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem">
+                  Hi <strong>${escapeHtml(p.full_name)}</strong>, we have received your EFT proof (<code>${escapeHtml(p.proof_path || 'uploaded')}</code>). Verification takes <strong>30 minutes to 1 hour</strong>.
+                </p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" id="refreshMyStatusBtn">Refresh Status</button>
+                ${state.session?.user?.isLocal ? `<button type="button" class="btn btn-sm btn-lime" id="demoInstantVerifyBtn">Simulate Admin Verify (Demo)</button>` : ''}
+              </div>
+            </div>
+          </section>
+        `;
+      } else if (status === 'suspended') {
+        statusSectionHtml = `
+          <section class="card" style="margin-bottom:24px;border-color:var(--red)">
+            <span class="badge badge-suspended">ACCOUNT SUSPENDED</span>
+            <h2 style="margin:8px 0 4px;font-size:1.3rem;color:var(--red)">Access Restricted</h2>
+            <p style="margin:0;color:var(--ink-secondary)">Your account has been suspended due to a policy or payment verification violation. Contact support for assistance.</p>
+          </section>
+        `;
+      } else {
+        /* unpaid or rejected */
+        statusSectionHtml = `
+          <section class="card" style="margin-bottom:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div>
+                <span class="badge badge-${escapeHtml(status)}">${status === 'rejected' ? 'PROOF REJECTED — RE-UPLOAD' : 'STEP 2 OF 4 &bull; AWAITING R30 EFT'}</span>
+                <h2 style="margin:8px 0 4px;font-size:1.35rem;color:var(--green-dark)">Complete Your R30.00 Once-Off Activation</h2>
+                <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem">
+                  Make a once-off <strong>R30.00 EFT payment</strong> using your unique reference code below, then upload your Proof of Payment.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="copyTextToClipboard('${escapeHtml(p.reference_code)}', 'Reference Code')">
+                Copy Ref: ${escapeHtml(p.reference_code)}
+              </button>
+            </div>
+
+            <div class="bank-box">
+              <div><div class="bank-item-label">Bank</div><div class="bank-item-val">Standard Bank</div></div>
+              <div><div class="bank-item-label">Account Holder</div><div class="bank-item-val">Arcknowledge (CURRENT)</div></div>
+              <div><div class="bank-item-label">Account Number</div><div class="bank-item-val">10292562436</div></div>
+              <div><div class="bank-item-label">Branch Code</div><div class="bank-item-val">7654</div></div>
+              <div><div class="bank-item-label">Amount (Once-Off)</div><div class="bank-item-val" style="color:var(--green-dark)">R 30.00</div></div>
+              <div><div class="bank-item-label">Your Payment Reference</div><div class="bank-item-val" style="color:var(--red)">${escapeHtml(p.reference_code)}</div></div>
+            </div>
+
+            <form id="proofUploadForm" class="form-grid" style="max-width:520px">
+              <div class="field">
+                <label for="popFileInput">Upload Proof of Payment (PDF, PNG, or JPG &bull; Max 6MB)</label>
+                <input id="popFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required />
+              </div>
+              <button type="submit" id="popUploadBtn" class="btn btn-lime">Submit Proof of Payment</button>
+            </form>
+          </section>
+        `;
+      }
+
+      document.getElementById('appRoot').innerHTML = `
+        ${statusSectionHtml}
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <h2 class="section-title" style="margin:0">${status === 'verified' ? 'Unlocked Student Directory' : 'Directory Preview (Unlocks Upon Verification)'}</h2>
+          <span class="badge">${filteredCats.length} of ${PREVIEW_CATEGORIES.length} categories</span>
+        </div>
+
+        <div class="bento-grid">
+          ${filteredCats.map((c) => `
+            <article class="bento-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <h3 style="margin:0;font-size:1rem;font-weight:700">${escapeHtml(c.name)}</h3>
+                  <span class="badge ${status === 'verified' ? 'badge-verified' : ''}">${c.count} entries</span>
+                </div>
+                ${status === 'verified'
+                  ? `<p style="margin:10px 0 0;font-size:0.84rem;color:var(--ink-secondary)">
+                      ${escapeHtml((c.links || []).slice(0, 2).map((l) => l.title).join(' • '))}${(c.links || []).length > 2 ? ' & more' : ''}
+                    </p>`
+                  : `<p class="locked-blur" style="margin:10px 0 0;font-size:0.85rem;color:var(--ink-muted)">
+                      Curated South African links, portals, and student resources.
+                    </p>`
+                }
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                ${status === 'verified'
+                  ? `<span style="font-size:0.78rem;font-weight:700;color:var(--green-dark)">Unlocked</span>
+                     <button type="button" class="btn btn-sm btn-lime" onclick="openCategoryLinksModal(${c.idx})">Open Links</button>`
+                  : `<span style="font-size:0.78rem;font-weight:600;color:var(--red)">Locked &bull; ${escapeHtml(status)}</span>
+                     <button type="button" class="btn btn-sm" disabled>Locked</button>`
+                }
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('proofUploadForm')?.addEventListener('submit', handleProofUploadSubmit);
+
+      document.getElementById('refreshMyStatusBtn')?.addEventListener('click', async () => {
+        if (state.session?.user) {
+          await ensureUserProfile(state.session.user);
+          updateAuthUI();
+          renderStudentPortal();
+          showToast(`Current status: ${state.profile?.status || 'pending'}`);
+        }
+      });
+
+      document.getElementById('demoInstantVerifyBtn')?.addEventListener('click', async () => {
+        if (!state.profile) return;
+        await setPreviewUserStatus(state.profile.id, 'verified');
+        renderStudentPortal();
+      });
+
+      document.getElementById('dirSearchInput')?.addEventListener('input', (e) => {
+        state.directorySearch = e.target.value;
+        renderStudentPortal();
+        const el = document.getElementById('dirSearchInput');
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+    }
+
+    /* =====================================================================
+       9. LANDING VIEW & ROUTING
+       ===================================================================== */
+    function renderLanding() {
+      setTimeout(() => { if (typeof updateAuthUI === 'function') updateAuthUI(); }, 0);
+      document.getElementById('appRoot').innerHTML = `
+        <section class="hero">
+          <span class="hero-tag">2027 EDITION &bull; R30 ONCE-OFF</span>
+          <h1>Arcknowledge — Student Kit SA - 2027</h1>
+          <p>Get every essential South African campus, bursary, career, housing, fintech, and lifestyle link delivered to your screen. Sign up and get verified to unlock full entries.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button type="button" class="btn btn-lime" data-guest-only onclick="openAuthModal('signup')">Sign Up &amp; Unlock</button>
+            <button type="button" class="btn" data-guest-only onclick="openAuthModal('signin')">Sign In</button>
+            <button type="button" class="btn btn-lime" data-auth-only hidden onclick="renderStudentPortal()">Open My Student Portal</button>
+          </div>
+        </section>
+
+        <h2 class="section-title">Why use Student Kit SA</h2>
+        <p class="section-sub">Fast, reliable access to the everyday essentials every student needs.</p>
+        <div class="benefit-grid">
+          <article class="benefit-card">
+            <div class="benefit-kicker">TIME-SAVING</div>
+            <h3>Skip the endless searching</h3>
+            <p>Universities, bursaries, stores and services are curated in one place.</p>
+          </article>
+          <article class="benefit-card">
+            <div class="benefit-kicker">VARIETY &amp; CHOICE</div>
+            <h3>${PREVIEW_CATEGORIES.length} categories</h3>
+            <p>From campuses and funding to food, fitness, jobs and fun.</p>
+          </article>
+          <article class="benefit-card">
+            <div class="benefit-kicker">LOCAL &amp; VERIFIED</div>
+            <h3>Made for South Africa</h3>
+            <p>Every entry is picked with South African students in mind.</p>
+          </article>
+        </div>
+
+        <h2 class="section-title">Get started in minutes</h2>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-num">01</div><h3>Sign up</h3><p>Create your account with your name, email and password.</p></article>
+          <article class="step-card"><div class="step-num">02</div><h3>Pay R30 once-off</h3><p>Make an EFT payment using your unique reference.</p></article>
+          <article class="step-card"><div class="step-num">03</div><h3>Upload proof</h3><p>Send your proof of payment (PDF, PNG or JPG).</p></article>
+          <article class="step-card"><div class="step-num">04</div><h3>Get verified</h3><p>Verification takes 30 minutes to 1 hour. Then everything unlocks.</p></article>
+        </div>
+
+        <div class="locked-banner">
+          <div>
+            <strong>Locked Preview &bull; Collapsed Categories</strong>
+            <div style="font-size:0.88rem;color:var(--ink-muted)">Category entry lists remain locked and collapsed until verification.</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-lime" data-guest-only onclick="openAuthModal('signup')">Get Access</button>
+        </div>
+
+        <div class="bento-grid">
+          ${PREVIEW_CATEGORIES.map((c) => `
+            <article class="bento-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <h2 style="margin:0;font-size:1rem;font-weight:700">${escapeHtml(c.name)}</h2>
+                  <span class="badge">${c.count} entries</span>
+                </div>
+                <p class="locked-blur" style="margin:10px 0 0;font-size:0.85rem;color:var(--ink-muted)">
+                  Curated South African links, portals, and student resources.
+                </p>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.78rem;font-weight:600;color:var(--red)">Locked &bull; Collapsed</span>
+                <button type="button" class="btn btn-sm" data-guest-only onclick="openAuthModal('signup')">Unlock</button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderCurrentView(forceStudentOrLanding = false) {
+      if (state.adminUnlocked && !forceStudentOrLanding) {
+        renderAdminDashboard();
+        return;
+      }
+      if (state.session) {
+        renderStudentPortal();
+      } else {
+        renderLanding();
+      }
+    }
+
+    /* =====================================================================
+       10. AUTH UI SYNC & EVENT LISTENERS
+       ===================================================================== */
+    function updateAuthUI() {
+      const signedIn = !!state.session;
+      const status = state.profile?.status || 'unpaid';
+      const badge = document.getElementById('navStatusBadge');
+
+      document.getElementById('navSignOutBtn').hidden = !signedIn;
+      document.getElementById('navDashboardBtn').hidden = !signedIn;
+      document.getElementById('navSignInBtn').hidden = signedIn;
+      document.getElementById('navSignUpBtn').hidden = signedIn;
+      document.getElementById('bottomPrimaryBtn').hidden = signedIn;
+      document.getElementById('bottomPortalBtn').hidden = !signedIn;
+
+      if (signedIn) {
+        badge.hidden = false;
+        badge.className = `badge badge-${status}`;
+        badge.textContent = status;
+      } else {
+        badge.hidden = true;
+      }
+
+      document.querySelectorAll('[data-guest-only]').forEach((el) => { el.hidden = signedIn; });
+      document.querySelectorAll('[data-auth-only]').forEach((el) => { el.hidden = !signedIn; });
+    }
+
+    document.getElementById('brandHomeLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (state.session) renderStudentPortal();
+      else renderLanding();
+    });
+
+    document.getElementById('navDashboardBtn').addEventListener('click', () => renderStudentPortal());
+    document.getElementById('bottomPortalBtn').addEventListener('click', () => renderStudentPortal());
+    document.getElementById('navSignInBtn').addEventListener('click', () => openAuthModal('signin'));
+    document.getElementById('navSignUpBtn').addEventListener('click', () => openAuthModal('signup'));
+    document.getElementById('bottomPrimaryBtn').addEventListener('click', () => openAuthModal('signup'));
+
+    document.getElementById('navSignOutBtn').addEventListener('click', async () => {
+      if (state.sb) {
+        await state.sb.auth.signOut();
+      }
+      saveLocalSession(null);
+      state.session = null;
+      state.profile = null;
+      updateAuthUI();
+      renderLanding();
+      showToast('Signed out.');
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+      document.getElementById('installPwaBtn').hidden = false;
+    });
+
+    document.getElementById('installPwaBtn').addEventListener('click', async () => {
+      if (!state.deferredPrompt) return;
+      state.deferredPrompt.prompt();
+      await state.deferredPrompt.userChoice;
+      state.deferredPrompt = null;
+      document.getElementById('installPwaBtn').hidden = true;
+    });
+
+    /* =====================================================================
+       11. BOOTSTRAP
+       ===================================================================== */
+    (async function bootApp() {
+      const hasClient = initSupabaseClient();
+      if (hasClient) {
+        const { data } = await state.sb.auth.getSession();
+        state.session = data ? data.session : null;
+        if (state.session?.user) {
+          try { localStorage.setItem(HAS_ACCOUNT_KEY, '1'); } catch (_) {}
+          await ensureUserProfile(state.session.user);
+        }
+        state.sb.auth.onAuthStateChange(async (_event, session) => {
+          state.session = session;
+          if (session?.user) {
+            await ensureUserProfile(session.user);
+          } else {
+            state.profile = null;
+          }
+          updateAuthUI();
+          if (state.adminUnlocked) {
+            await loadAdminUsersFromSupabase(false);
+            renderAdminDashboard();
+          } else {
+            renderCurrentView();
+          }
+        });
+      } else {
+        const localSess = getLocalSession();
+        if (localSess?.user) {
+          state.session = localSess;
+          await ensureUserProfile(localSess.user);
+        }
+      }
+
+      if (state.adminUnlocked) {
+        await loadAdminUsersFromSupabase(false);
+        renderAdminDashboard();
+      } else {
+        renderCurrentView();
+      }
+      updateAuthUI();
+    })();
+  </script>
+</body>
+</html>
+```
