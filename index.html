@@ -200,6 +200,37 @@
 
   <!-- Main Directory Grid -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Supabase Permission / RLS Diagnostic Banner (Shown on 42501 / permission denied) -->
+    <div id="supabase-permission-banner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A]">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0A0A0A] text-[#A3E635] text-[10px] font-extrabold uppercase tracking-wider">
+            <i data-lucide="database-zap" class="w-3.5 h-3.5"></i>
+            <span>Supabase Table Permission Notice (42501)</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-black text-[#0A0A0A]">
+            Permission denied for table <code class="px-1.5 py-0.5 rounded bg-white border border-slate-300">ak_users</code>
+          </h3>
+          <p id="sb-permission-detail" class="text-xs text-slate-700 font-medium leading-relaxed">
+            Your Supabase project blocked <code class="font-bold">anon</code> access to <code class="font-bold">public.ak_users</code>. Run the SQL grant &amp; RLS policy script in your Supabase SQL Editor so sign-ups, logins, and admin sync work seamlessly. App actions continue locally until fixed.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button" onclick="copySupabaseSQL()" class="px-3.5 py-2 rounded-xl bg-[#84CC16] hover:bg-[#A3E635] border-2 border-[#0A0A0A] text-xs font-extrabold text-[#0A0A0A] flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Fix SQL</span>
+          </button>
+          <button type="button" onclick="openModal('privacy-modal'); toggleAdminLoginBox();" class="px-3.5 py-2 rounded-xl bg-[#0A0A0A] text-[#A3E635] border-2 border-[#0A0A0A] text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            <span>Admin SQL Setup</span>
+          </button>
+          <button type="button" onclick="dismissPermissionBanner()" class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-600" title="Dismiss">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Filter & Status Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
       <div>
@@ -920,25 +951,39 @@
 
           <div class="p-5 rounded-2xl bg-[#0A0A0A] text-white border-2 border-[#0A0A0A] space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="text-sm font-black text-[#A3E635]">Required Supabase SQL Setup</h4>
+              <h4 class="text-sm font-black text-[#A3E635]">Required Supabase SQL Setup (Grants + RLS)</h4>
               <button type="button" onclick="copySupabaseSQL()" class="px-2.5 py-1 rounded-lg bg-[#A3E635] text-[#0A0A0A] text-xs font-extrabold">
                 Copy SQL
               </button>
             </div>
-            <p class="text-xs text-neutral-400">Run this snippet in your Supabase SQL Editor to create the tables and storage bucket:</p>
-            <pre id="supabase-sql-snippet" class="text-[11px] bg-neutral-900 p-3 rounded-xl overflow-x-auto text-neutral-200 border border-neutral-800 leading-relaxed">-- 1. Users table
+            <p class="text-xs text-neutral-400">Run this snippet in your Supabase SQL Editor to create the tables, grant <code class="text-[#A3E635]">anon</code>/<code class="text-[#A3E635]">authenticated</code> permissions, and enable RLS policies:</p>
+            <pre id="supabase-sql-snippet" class="text-[11px] bg-neutral-900 p-3 rounded-xl overflow-x-auto text-neutral-200 border border-neutral-800 leading-relaxed">-- 1. Users table for Arcknowledge - Student Kit SA - 2027
 create table if not exists public.ak_users (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
   email text unique not null,
   phone text,
-  institution text,
+  student_institution text,
   password text not null,
-  status text not null default 'pending',
-  pop_name text,
-  pop_url text,
-  created_at timestamptz default now()
+  pop_file_name text,
+  pop_file_type text,
+  pop_file_size text,
+  pop_data_url text,
+  payment_status text not null default 'pending',
+  account_status text not null default 'pending',
+  created_at timestamptz default now(),
+  verified_at timestamptz
 );
+
+-- Ensure columns exist if table was created earlier
+alter table public.ak_users add column if not exists student_institution text;
+alter table public.ak_users add column if not exists pop_file_name text;
+alter table public.ak_users add column if not exists pop_file_type text;
+alter table public.ak_users add column if not exists pop_file_size text;
+alter table public.ak_users add column if not exists pop_data_url text;
+alter table public.ak_users add column if not exists payment_status text not null default 'pending';
+alter table public.ak_users add column if not exists account_status text not null default 'pending';
+alter table public.ak_users add column if not exists verified_at timestamptz;
 
 -- 2. Admin config table
 create table if not exists public.ak_admin_config (
@@ -948,11 +993,20 @@ create table if not exists public.ak_admin_config (
   updated_at timestamptz default now()
 );
 
--- 3. Enable public access policies (or customize RLS)
+-- 3. Explicit table & sequence grants (fixes 42501 permission denied for anon/authenticated)
+grant usage on schema public to anon, authenticated;
+grant all privileges on table public.ak_users to anon, authenticated;
+grant all privileges on table public.ak_admin_config to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- 4. Enable Row Level Security and add permissive policies
 alter table public.ak_users enable row level security;
-create policy "Public CRUD ak_users" on public.ak_users for all using (true) with check (true);
+drop policy if exists "Public CRUD ak_users" on public.ak_users;
+create policy "Public CRUD ak_users" on public.ak_users for all to anon, authenticated using (true) with check (true);
+
 alter table public.ak_admin_config enable row level security;
-create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (true) with check (true);</pre>
+drop policy if exists "Public CRUD ak_admin" on public.ak_admin_config;
+create policy "Public CRUD ak_admin" on public.ak_admin_config for all to anon, authenticated using (true) with check (true);</pre>
           </div>
         </div>
       </div>
@@ -1897,6 +1951,7 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
     const MEMBERSHIP_FEE_ZAR = 30;
 
     let supabaseClient = null;
+    let supabasePermissionBlocked = false;
     let state = {
       users: [],
       currentUser: null,
@@ -2025,6 +2080,8 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
 
     function initSupabaseClient() {
       const badge = document.getElementById('supabase-mode-badge');
+      supabasePermissionBlocked = false;
+      dismissPermissionBanner();
       if (state.supabaseConfig.url && state.supabaseConfig.key && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(state.supabaseConfig.url, state.supabaseConfig.key);
@@ -2036,6 +2093,87 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
       } else {
         supabaseClient = null;
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#84CC16]"></span><span>Local Storage Active</span>`;
+      }
+    }
+
+    function isPermissionDeniedError(err) {
+      if (!err) return false;
+      const msg = (err.message || err.details || '').toLowerCase();
+      return err.code === '42501' || msg.includes('permission denied for table') || msg.includes('row-level security');
+    }
+
+    function handleSupabaseTableError(err, operationLabel = 'database operation') {
+      if (!err) return false;
+      console.warn(`Supabase ${operationLabel} error:`, err);
+      if (isPermissionDeniedError(err)) {
+        supabasePermissionBlocked = true;
+        const banner = document.getElementById('supabase-permission-banner');
+        const detail = document.getElementById('sb-permission-detail');
+        if (detail) {
+          detail.innerHTML = `Supabase returned <strong>"${escapeHtml(err.message || 'permission denied for table ak_users')}"</strong> during <strong>${escapeHtml(operationLabel)}</strong>. Copy and run the SQL Grant &amp; RLS script in Supabase SQL Editor. Your action was still saved locally so you can test/continue without interruption.`;
+        }
+        if (banner) {
+          banner.classList.remove('hidden');
+          lucide.createIcons();
+        }
+        const statusEl = document.getElementById('sb-connection-status');
+        if (statusEl) {
+          statusEl.textContent = `Permission denied (42501) on ak_users: Run the SQL script on the right to grant anon/authenticated access & RLS policies.`;
+          statusEl.className = 'text-xs font-extrabold text-red-600';
+        }
+        showToast('Supabase: Permission denied for table ak_users. Run the Fix SQL script.', 'warning');
+        return true;
+      }
+      return false;
+    }
+
+    function dismissPermissionBanner() {
+      const banner = document.getElementById('supabase-permission-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function normalizeSupabaseUserRow(row) {
+      const resolvedStatus = row.account_status || row.status || row.payment_status || 'pending';
+      return {
+        id: row.id,
+        name: row.full_name,
+        email: row.email,
+        phone: row.phone || '',
+        institution: row.student_institution || row.institution || '',
+        password: row.password,
+        status: resolvedStatus,
+        popName: row.pop_file_name || row.pop_name || '',
+        popType: row.pop_file_type || '',
+        popSize: row.pop_file_size || '',
+        popUrl: row.pop_data_url || row.pop_url || '',
+        createdAt: row.created_at || new Date().toISOString(),
+        verifiedAt: row.verified_at || null
+      };
+    }
+
+    async function syncUsersFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from('ak_users').select('*').order('created_at', { ascending: false });
+        if (error) {
+          handleSupabaseTableError(error, 'reading ak_users');
+          return;
+        }
+        supabasePermissionBlocked = false;
+        dismissPermissionBanner();
+        if (Array.isArray(data)) {
+          state.users = data.map(normalizeSupabaseUserRow);
+          saveUsersToLocal();
+          if (state.currentUser) {
+            state.currentUser = state.users.find(u => u.email.toLowerCase() === state.currentUser.email.toLowerCase()) || state.currentUser;
+          }
+          renderHeroAccessCard();
+          renderCategoriesGrid();
+          renderAdminDashboardStats();
+          renderAdminUsersTable();
+        }
+      } catch (err) {
+        handleSupabaseTableError(err, 'syncing ak_users');
       }
     }
 
@@ -2584,18 +2722,23 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
             full_name: newUser.name,
             email: newUser.email,
             phone: newUser.phone,
-            institution: newUser.institution,
+            student_institution: newUser.institution,
             password: newUser.password,
-            status: 'pending',
-            pop_name: newUser.popName,
-            pop_url: newUser.popUrl
+            pop_file_name: state.selectedPopFile.name,
+            pop_file_type: state.selectedPopFile.type,
+            pop_file_size: state.selectedPopFile.size,
+            pop_data_url: state.selectedPopFile.dataUrl,
+            payment_status: 'pending',
+            account_status: 'pending'
           }]).select().single();
 
-          if (!error && data) {
+          if (error) {
+            handleSupabaseTableError(error, 'inserting new student into ak_users');
+          } else if (data) {
             newUser.id = data.id;
           }
         } catch (err) {
-          console.warn('Supabase user insert fallback:', err.message);
+          handleSupabaseTableError(err, 'inserting new student into ak_users');
         }
       }
 
@@ -2724,14 +2867,17 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('ak_admin_config').upsert([{
+          const { error } = await supabaseClient.from('ak_admin_config').upsert([{
             id: 1,
             admin_pin: ADMIN_DEFAULT_PIN,
             admin_password: ADMIN_DEFAULT_PASS,
             updated_at: new Date().toISOString()
           }]);
+          if (error) {
+            handleSupabaseTableError(error, 'saving admin config');
+          }
         } catch (err) {
-          console.warn('Admin config Supabase upsert note:', err.message);
+          handleSupabaseTableError(err, 'saving admin config');
         }
       }
 
@@ -2867,13 +3013,21 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
       user.status = newStatus;
+      user.verifiedAt = newStatus === 'verified' ? new Date().toISOString() : null;
       saveUsersToLocal();
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('ak_users').update({ status: newStatus }).eq('email', user.email);
+          const { error } = await supabaseClient.from('ak_users').update({
+            account_status: newStatus,
+            payment_status: newStatus === 'verified' ? 'verified' : user.status,
+            verified_at: user.verifiedAt
+          }).eq('email', user.email);
+          if (error) {
+            handleSupabaseTableError(error, 'updating status in ak_users');
+          }
         } catch (err) {
-          console.warn('Supabase update status note:', err.message);
+          handleSupabaseTableError(err, 'updating status in ak_users');
         }
       }
 
@@ -2931,16 +3085,24 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
           user.institution = institution;
           user.password = password;
           user.status = status;
+          user.verifiedAt = status === 'verified' ? (user.verifiedAt || new Date().toISOString()) : null;
 
           if (supabaseClient) {
-            await supabaseClient.from('ak_users').update({
-              full_name: name,
-              email,
-              phone,
-              institution,
-              password,
-              status
-            }).eq('id', editId);
+            try {
+              const { error } = await supabaseClient.from('ak_users').update({
+                full_name: name,
+                email,
+                phone,
+                student_institution: institution,
+                password,
+                account_status: status,
+                payment_status: status === 'verified' ? 'verified' : status,
+                verified_at: user.verifiedAt
+              }).eq('id', editId);
+              if (error) handleSupabaseTableError(error, 'editing user in ak_users');
+            } catch (err) {
+              handleSupabaseTableError(err, 'editing user in ak_users');
+            }
           }
           showToast('Student account updated!', 'success');
         }
@@ -2959,19 +3121,30 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
           status,
           popName: 'Admin Verified Entry',
           popUrl: '',
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          verifiedAt: status === 'verified' ? new Date().toISOString() : null
         };
         if (supabaseClient) {
-          const { data } = await supabaseClient.from('ak_users').insert([{
-            full_name: name,
-            email,
-            phone,
-            institution,
-            password,
-            status,
-            pop_name: newUser.popName
-          }]).select().single();
-          if (data) newUser.id = data.id;
+          try {
+            const { data, error } = await supabaseClient.from('ak_users').insert([{
+              full_name: name,
+              email,
+              phone,
+              student_institution: institution,
+              password,
+              account_status: status,
+              payment_status: status === 'verified' ? 'verified' : status,
+              pop_file_name: newUser.popName,
+              verified_at: newUser.verifiedAt
+            }]).select().single();
+            if (error) {
+              handleSupabaseTableError(error, 'creating user in ak_users');
+            } else if (data) {
+              newUser.id = data.id;
+            }
+          } catch (err) {
+            handleSupabaseTableError(err, 'creating user in ak_users');
+          }
         }
         state.users.unshift(newUser);
         showToast('New student account created!', 'success');
@@ -2991,9 +3164,12 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('ak_users').delete().eq('email', user.email);
+          const { error } = await supabaseClient.from('ak_users').delete().eq('email', user.email);
+          if (error) {
+            handleSupabaseTableError(error, 'deleting user from ak_users');
+          }
         } catch (err) {
-          console.warn('Supabase delete note:', err.message);
+          handleSupabaseTableError(err, 'deleting user from ak_users');
         }
       }
 
@@ -3044,10 +3220,16 @@ create policy "Public CRUD ak_admin" on public.ak_admin_config for all using (tr
       try {
         const { error } = await supabaseClient.from('ak_users').select('id').limit(1);
         if (error) {
-          statusEl.textContent = `Connected to Supabase host, but table check returned: ${error.message}. Run the SQL snippet on the right.`;
-          statusEl.className = 'text-xs font-bold text-amber-700';
+          if (isPermissionDeniedError(error)) {
+            handleSupabaseTableError(error, 'testing ak_users access');
+          } else {
+            statusEl.textContent = `Connected to Supabase host, but table check returned: ${error.message}. Run the SQL snippet on the right.`;
+            statusEl.className = 'text-xs font-bold text-amber-700';
+          }
         } else {
-          statusEl.textContent = 'Success! Live Supabase database connected and tables verified.';
+          supabasePermissionBlocked = false;
+          dismissPermissionBanner();
+          statusEl.textContent = 'Success! Live Supabase database connected and ak_users permissions verified.';
           statusEl.className = 'text-xs font-extrabold text-lime-700';
           await syncUsersFromSupabase();
         }
